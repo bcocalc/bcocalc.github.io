@@ -67,12 +67,20 @@ export function chooseOperationType(job, operation, type) {
   operation.workflowType=type;
   operation.operationType=type;
   operation.state.operationType=type;
-  if (autoName || !operation.label) {
+  if ((autoName && !operation.customLabel) || !operation.label) {
     const labels=new Set(job.operations.filter(item=>item!==operation).map(item=>item.label));
     let index=1;
     while(labels.has(type+' '+index))index++;
     operation.label=type+' '+index;
   }
+}
+export function renameOperation(job, operationId, value) {
+  const op=job.operations.find(item=>item.id===operationId);
+  const label=String(value??'').trim();
+  if(!op||!label||label.length>80)return false;
+  op.label=label;
+  op.customLabel=true;
+  return true;
 }
 export function deleteOperation(job, operationId) {
   const index=job.operations.findIndex(operation=>operation.id===operationId);

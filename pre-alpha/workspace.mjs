@@ -11,7 +11,7 @@ import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha26';
 import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha26';
 import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha26';
 import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha26';
-import {actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
+import {actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
 import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha26';
 const $ = id => document.getElementById(id);
 installMeasurementFigures(document);
@@ -238,6 +238,7 @@ function renderWorkspace() {
   $('job-meta').textContent=[active.sharedState.jobClient,active.sharedState.jobLocation,active.sharedState.jobNumber,active.sharedState.jobDate].filter(Boolean).join(' / ')||'Add the customer and location in Job details.';
   renderOperations();
   const op=operation();
+  $('rename-operation').disabled=!op;
   $('delete-operation').disabled=!op;
   $('empty-operations').hidden=!!op;
   $('measurement-workspace').hidden=!op;
@@ -420,6 +421,14 @@ document.addEventListener('click',event=>{
   if(button.dataset.action==='new'){active=newJob();stage='setup';persist();renderWorkspace();page('workspace');editDetails();}
   if(button.dataset.action==='details')editDetails();
   if(button.dataset.action==='add')$('add-dialog').showModal();
+  if(button.dataset.action==='rename'&&operation()){
+    const dialog=$('rename-operation-dialog'),input=$('operation-name');
+    dialog.dataset.operationId=operation().id;
+    input.setCustomValidity('');
+    input.value=operation().label;
+    dialog.showModal();
+    input.select();
+  }
   if(button.dataset.action==='delete'&&operation()){
     pendingDeleteId=operation().id;
     $('delete-operation-description').textContent='Delete "'+operation().label+'" and its measurements from this working copy?';
@@ -453,6 +462,16 @@ $('details-form').addEventListener('submit',event=>{
   $('details-fields').querySelectorAll('[data-detail]').forEach(input=>active.sharedState[input.dataset.detail]=input.value);
   active.title=active.sharedState.jobDescription||active.sharedState.jobNumber||'Untitled job';
   persist();$('details-dialog').close();renderWorkspace();
+});
+$('operation-name').addEventListener('input',event=>event.target.setCustomValidity(''));
+$('rename-operation-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const dialog=$('rename-operation-dialog'),input=$('operation-name');
+  if(!input.value.trim()){input.setCustomValidity('Enter an operation name.');input.reportValidity();return;}
+  if(!active||!renameOperation(active,dialog.dataset.operationId,input.value))return;
+  dialog.close();
+  persist();renderWorkspace();
+  $('rename-operation').focus({preventScroll:true});
 });
 $('delete-operation-form').addEventListener('submit',event=>{
   event.preventDefault();

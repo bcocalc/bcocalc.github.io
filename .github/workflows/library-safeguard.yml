@@ -149,6 +149,7 @@ jobs:
       - name: Fetch immutable published 10, 11, 12, 14 and 16 baselines for installed-worker tests
         run: |
           git fetch --no-tags --depth=1 origin 21bf9b289196c25912f38424573b295209e49e03
+          git fetch --no-tags --depth=1 origin b0fc8d2555a24d53fead7d9213adcd34f0f55675
           git fetch --no-tags --depth=1 origin 54aec7b984cec1c37ddeea4c5e17c46376473a24
           git fetch --no-tags --depth=1 origin e4e6389988e3f3767108b5b12a900d33e727a5ad
           git fetch --no-tags --depth=1 origin 4e247fbebe0bab8cf7185487aa90fd90b0f25741
@@ -162,6 +163,10 @@ jobs:
           TAPCALC_BROWSER: ${{ matrix.browser }}
       - name: Check Pre-Alpha installed-worker upgrade, offline and rollback
         run: node tests/pre-alpha-worker-upgrade-ui.mjs
+        env:
+          TAPCALC_BROWSER: ${{ matrix.browser }}
+      - name: Verify operation renaming on phone and desktop
+        run: node tests/pre-alpha-operation-rename-ui.mjs
         env:
           TAPCALC_BROWSER: ${{ matrix.browser }}
       - name: Diagnose minimal offline runner after a failure

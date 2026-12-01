@@ -18,7 +18,8 @@ const BASELINES=[
   {commit:'e4e6389988e3f3767108b5b12a900d33e727a5ad',build:'pre-alpha12',transactional:true},
   {commit:'4e247fbebe0bab8cf7185487aa90fd90b0f25741',build:'pre-alpha14',transactional:true},
   {commit:'514157d290faa81714d48892095ad4758b5716a3',build:'pre-alpha16',transactional:true},
-  {commit:'b1c87408a9d77e3937d7872555b22f0f89776e83',build:'pre-alpha17',transactional:true}
+  {commit:'b1c87408a9d77e3937d7872555b22f0f89776e83',build:'pre-alpha17',transactional:true},
+  {commit:'b0fc8d2555a24d53fead7d9213adcd34f0f55675',build:'pre-alpha26',transactional:true,currentLive:true}
 ];
 const root=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(import.meta.url);
@@ -112,6 +113,20 @@ try{
     })));
     assert.deepEqual(await preservedCaches(),['live cache','dev cache']);
     async function controlled(build){
+      if(baselineCase.currentLive){
+        // The URL and public build label are identical across this same-build
+        // upgrade. Poll the active controller and both cache generations.
+        const generation=phase==='old'?'pivot-setup2':'operation-rename1';
+        const other=phase==='old'?'operation-rename1':'pivot-setup2';
+        await page.waitForFunction(async({build,generation,other})=>{
+          const registration=await navigator.serviceWorker.getRegistration('./');
+          const controller=navigator.serviceWorker.controller;
+          if(!controller?.scriptURL.endsWith('?v='+build)||controller.state!=='activated'||registration?.active?.state!=='activated'||registration.installing||registration.waiting)return false;
+          const keys=await caches.keys(),prefix='tapcalc-pre-alpha-'+build+'-';
+          return keys.includes(prefix+generation)&&!keys.includes(prefix+other);
+        },{build,generation,other},{timeout:30000});
+        return;
+      }
       await page.waitForFunction(build=>navigator.serviceWorker.controller?.scriptURL.endsWith('?v='+build),build,{timeout:30000});
       await page.evaluate(async build=>{
         const registration=await navigator.serviceWorker.getRegistration('./'),worker=registration.active;
@@ -163,7 +178,7 @@ try{
     }
     async function warmOriginals(){
       const before=await durableSnapshot();
-      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');
+      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');
       for(const stage of ['tap','plug']){
         await activate(page.locator('[data-step="'+stage+'"]'));await waitSaved();
         const guide=page.locator('[data-measurement-guidance="'+stage+'"]');await activate(guide.locator(':scope > summary'));
@@ -173,11 +188,15 @@ try{
         }
         await activate(guide.locator(':scope > summary'));
       }
-      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);
+      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);
       const prior=durableJob(before),after=durableJob(await durableSnapshot());
       assert.deepEqual(after.operations.map(op=>op.state),prior.operations.map(op=>op.state));assert.deepEqual(after.original,prior.original);
     }
       await load(baselineCase.build);assert.equal(await value(),'99');
+      if(baselineCase.currentLive){
+        assert.equal(await page.locator('[data-action="rename"]').count(),0);
+        assert.ok((await page.evaluate(()=>caches.keys())).includes('tapcalc-pre-alpha-pre-alpha26-pivot-setup2'));
+      }
       await page.locator('[data-field="cpLiManual"]').fill('100.125');await waitSaved();
       const oldBytes=await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY);
       const oldCompanionBytes=await page.evaluate(key=>localStorage.getItem(key),WORKSPACE_KEY);
@@ -191,6 +210,10 @@ try{
         await cache.put('/pre-alpha/__synthetic-stale13',new Response('synthetic stale cache, not private source'));
       });
       phase='new';await load(BUILD);assert.equal(await value(),'100.125');
+      if(baselineCase.currentLive){
+        await page.waitForFunction(async()=>!(await caches.keys()).includes('tapcalc-pre-alpha-pre-alpha26-pivot-setup2'));
+        assert.ok(await page.getByRole('button',{name:'Rename',exact:true}).isVisible());
+      }
       assert.equal(await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY),oldBytes,'Upgrade must not rewrite legacy saves');
       assert.equal(await page.evaluate(key=>localStorage.getItem(key),WORKSPACE_KEY),oldCompanionBytes);
       if(baselineCase.transactional)assert.equal(await durableSnapshot(),oldDurableBytes,'Opening the new build must not rewrite the transactional baseline record');
@@ -198,21 +221,32 @@ try{
       await warmOriginals();
       await page.locator('[data-field="cpLiManual"]').fill('101.125');await waitSaved();
       const cacheKeys=await page.evaluate(()=>caches.keys());
-      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-pivot-setup2'));
+      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-operation-rename1'));
       assert.ok(!cacheKeys.includes('tapcalc-pre-alpha-pre-alpha13'),'Stale13 cache is retired without reusing its identity');
       for(const asset of ['references.mjs','workspace.css'])assert.ok(await page.evaluate(async({build,asset})=>
-        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).match(new URL('./'+asset+'?v='+build,location.href).href),
+        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(new URL('./'+asset+'?v='+build,location.href).href),
         {build:BUILD,asset}),'Current reference asset is cached: '+asset);
       assert.ok(!cacheKeys.includes('tapcalc-pre-alpha-'+baselineCase.build),'Old experiment cache is retired: '+JSON.stringify(cacheKeys));
       assert.ok(cacheKeys.includes('tapcalc-live-sentinel')&&cacheKeys.includes('tapcalc-dev-sentinel'));
-      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));
-      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));
-      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));
-      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');
+      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));
+      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));
+      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));
+      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');
       if(originFailure)originUnavailable=true;else await context.setOffline(true);
       await page.reload();
       await page.waitForSelector('[data-field="cpLiManual"]');assert.equal(await value(),'101.125');
       await checkOfflineHelp();
+      if(baselineCase.currentLive){
+        const before=durableJob(await durableSnapshot());
+        await activate(page.getByRole('button',{name:'Rename',exact:true}));
+        await page.getByRole('textbox',{name:'Operation name'}).fill('East Side');
+        await activate(page.getByRole('button',{name:'Save name'}));
+        await waitSaved();
+        const after=durableJob(await durableSnapshot());
+        assert.equal(after.operations[0].label,'East Side');
+        assert.deepEqual(after.operations[0].state,before.operations[0].state);
+        assert.deepEqual(after.operations.slice(1),before.operations.slice(1));
+      }
       if(!originFailure){
         assert.equal(await page.evaluate(()=>navigator.onLine),false,'The browser is genuinely offline');
         const probe=await context.newPage();
@@ -256,6 +290,7 @@ try{
       await page.goto(base+'/pre-alpha/#workspace');
       await page.waitForSelector('[data-field="cpLiManual"]');await controlled(BUILD);
       assert.equal(await value(),'102.125','Saved measurements survive an offline browser restart');
+      if(baselineCase.currentLive)assert.equal(await page.locator('#operations [aria-current] strong').textContent(),'East Side','Offline name survives an offline browser restart');
       await checkOfflineHelp();
       assert.equal(await page.evaluate(key=>localStorage.getItem(key),WORKSPACE_KEY),upgradedBytes);
       assert.equal(await durableSnapshot(),durableBytes);

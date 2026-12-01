@@ -1,0 +1,200 @@
+{
+  "base": "b0fc8d2555a24d53fead7d9213adcd34f0f55675",
+  "purpose": "Editable operation labels only, no changes to measurements, storage, backend, or legacy application. Worker cache generation and matching test expectations advance together.",
+  "files": {
+    ".github/workflows/library-safeguard.yml": {
+      "beforeSha256": "ad3dd920f7057f4597d331769c8f748a82efdf772e8be6e99d4f43d1dc308606",
+      "afterSha256": "86543f27567a72f25ad6fd9153b7fdc38cdc849a3d8de488c928c1eec86d287b",
+      "hunks": [
+        {
+          "offset": 6558,
+          "before": "",
+          "after": "          git fetch --no-tags --depth=1 origin b0fc8d2555a24d53fead7d9213adcd34f0f55675\n"
+        },
+        {
+          "offset": 7475,
+          "before": "",
+          "after": "        env:\n          TAPCALC_BROWSER: ${{ matrix.browser }}\n      - name: Verify operation renaming on phone and desktop\n        run: node tests/pre-alpha-operation-rename-ui.mjs\n"
+        }
+      ]
+    },
+    "pre-alpha/index.html": {
+      "beforeSha256": "114989aa513eb34034bf5254230373eecdf46d13f97a9812324609c8777cd85b",
+      "afterSha256": "99c785768098dfc6936f0b7fca5eb6bb39b84aea374afcd12862e2dbcce3ffe3",
+      "hunks": [
+        {
+          "offset": 4706,
+          "before": "        <div class=\"operations-heading\"><h2>Operations <span id=\"operation-count\"></span></h2><div class=\"operations-actions\"><button class=\"quiet\" data-action=\"add\">+ Add operation</button><button id=\"delete-operation\" class=\"quiet danger-text\" data-action=\"delete\">Delete operation</button></div></div>\n",
+          "after": "        <div class=\"operations-heading\"><h2>Operations <span id=\"operation-count\"></span></h2><div class=\"operations-actions\"><button class=\"quiet\" data-action=\"add\">+ Add operation</button><button id=\"rename-operation\" class=\"quiet\" data-action=\"rename\">Rename</button><button id=\"delete-operation\" class=\"quiet danger-text\" data-action=\"delete\">Delete operation</button></div></div>\n"
+        },
+        {
+          "offset": 11608,
+          "before": "",
+          "after": "  <dialog id=\"rename-operation-dialog\" aria-labelledby=\"rename-operation-title\"><form id=\"rename-operation-form\"><h2 id=\"rename-operation-title\">Rename operation</h2><label class=\"field\">Operation name<input id=\"operation-name\" type=\"text\" maxlength=\"80\" required autocomplete=\"off\" placeholder=\"e.g. East Side\" autofocus></label><div class=\"dialog-actions\"><button type=\"button\" data-close=\"rename-operation-dialog\">Cancel</button><button type=\"submit\" class=\"primary\">Save name</button></div></form></dialog>\n"
+        }
+      ]
+    },
+    "pre-alpha/model.mjs": {
+      "beforeSha256": "24d2f986c86e1df3bb74451bb202a0c050266ed366f2db7e712092d04a4fbf3c",
+      "afterSha256": "c3bd9a46c4d4f9bc250fe295c8a951a95f5f4503cbcc27b0ceb1ccfd87714c79",
+      "hunks": [
+        {
+          "offset": 3727,
+          "before": "  if (autoName || !operation.label) {\n",
+          "after": "  if ((autoName && !operation.customLabel) || !operation.label) {\n"
+        },
+        {
+          "offset": 3991,
+          "before": "",
+          "after": "}\nexport function renameOperation(job, operationId, value) {\n  const op=job.operations.find(item=>item.id===operationId);\n  const label=String(value??'').trim();\n  if(!op||!label||label.length>80)return false;\n  op.label=label;\n  op.customLabel=true;\n  return true;\n"
+        }
+      ]
+    },
+    "pre-alpha/service-worker.js": {
+      "beforeSha256": "3c0d9a19adb7abae2c03698d2f843f8222932b5a2cf9c80575a807288626498a",
+      "afterSha256": "6cc8d3c730825826a97f93124511177e2905066333cef7e48769d763cbb4be93",
+      "hunks": [
+        {
+          "offset": 66,
+          "before": "const CACHE = PREFIX + BUILD + '-pivot-setup2';\n",
+          "after": "const CACHE = PREFIX + BUILD + '-operation-rename1';\n"
+        }
+      ]
+    },
+    "pre-alpha/workspace.mjs": {
+      "beforeSha256": "e551beb34dbea2a9cd4cb5c9769ac8f8e8a52ede2cd76206851cc23f98285551",
+      "afterSha256": "aa65bcaf5088688b75498a3c706b7cd8921e6d8f43be0218adb41765e35d88a6",
+      "hunks": [
+        {
+          "offset": 1092,
+          "before": "import {actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';\n",
+          "after": "import {actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';\n"
+        },
+        {
+          "offset": 18979,
+          "before": "",
+          "after": "  $('rename-operation').disabled=!op;\n"
+        },
+        {
+          "offset": 38759,
+          "before": "",
+          "after": "  if(button.dataset.action==='rename'&&operation()){\n    const dialog=$('rename-operation-dialog'),input=$('operation-name');\n    dialog.dataset.operationId=operation().id;\n    input.setCustomValidity('');\n    input.value=operation().label;\n    dialog.showModal();\n    input.select();\n  }\n"
+        },
+        {
+          "offset": 41409,
+          "before": "",
+          "after": "});\n$('operation-name').addEventListener('input',event=>event.target.setCustomValidity(''));\n$('rename-operation-form').addEventListener('submit',event=>{\n  event.preventDefault();\n  const dialog=$('rename-operation-dialog'),input=$('operation-name');\n  if(!input.value.trim()){input.setCustomValidity('Enter an operation name.');input.reportValidity();return;}\n  if(!active||!renameOperation(active,dialog.dataset.operationId,input.value))return;\n  dialog.close();\n  persist();renderWorkspace();\n  $('rename-operation').focus({preventScroll:true});\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-actual-pop-ui.mjs": {
+      "beforeSha256": "393eabc53459dfa1b4f0aed418e4807c419302cd9240919199bb30ed30a57001",
+      "afterSha256": "cf46d47e8cb87bd3207624f9939646ff2932d0d6c3b714502b9aa41e6aeafe0f",
+      "hunks": [
+        {
+          "offset": 5548,
+          "before": " await page.waitForFunction(async()=>{const cache=await caches.open('tapcalc-pre-alpha-pre-alpha26-pivot-setup2');return (await Promise.all(['index.html','workspace.mjs?v=pre-alpha26','model.mjs?v=pre-alpha26','workspace.css?v=pre-alpha26'].map(file=>cache.match(new URL(file,location.href).href)))).every(Boolean);},null,{timeout:30000});\n",
+          "after": " await page.waitForFunction(async()=>{const cache=await caches.open('tapcalc-pre-alpha-pre-alpha26-operation-rename1');return (await Promise.all(['index.html','workspace.mjs?v=pre-alpha26','model.mjs?v=pre-alpha26','workspace.css?v=pre-alpha26'].map(file=>cache.match(new URL(file,location.href).href)))).every(Boolean);},null,{timeout:30000});\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-original-figures-ui.mjs": {
+      "beforeSha256": "fdd59fb7db572030908f41b8389ee2aa935c252f3f4bee072d5ed7f7883ab43c",
+      "afterSha256": "e893974b691bc5281e0b1a2149dc9a0d73f609d5c914c40f0fb2f2c406df8f67",
+      "hunks": [
+        {
+          "offset": 14867,
+          "before": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n",
+          "after": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-release-identity.mjs": {
+      "beforeSha256": "421d55b8bcbd6cc7dcc7dfc3a23ffe4dc2e083326afec0cc3e2f5183c528b6c9",
+      "afterSha256": "1e06355cd630124b046d409cf7d7c36e68b7e5aac4561222497be6d8dd111a80",
+      "hunks": [
+        {
+          "offset": 1248,
+          "before": "assert.equal(worker.identity.CACHE,'tapcalc-pre-alpha-'+BUILD+'-pivot-setup2');\n",
+          "after": "assert.equal(worker.identity.CACHE,'tapcalc-pre-alpha-'+BUILD+'-operation-rename1');\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-worker-upgrade-ui.mjs": {
+      "beforeSha256": "c0d2889c9f5bcd7131bebf2fbeed7e54c25076a51d3fa154f589ac67b9f33449",
+      "afterSha256": "27b34c770d29469e848bd02b9443b4a8a6847b24d408961b1f142540a774d06f",
+      "hunks": [
+        {
+          "offset": 1195,
+          "before": "  {commit:'b1c87408a9d77e3937d7872555b22f0f89776e83',build:'pre-alpha17',transactional:true}\n",
+          "after": "  {commit:'b1c87408a9d77e3937d7872555b22f0f89776e83',build:'pre-alpha17',transactional:true},\n  {commit:'b0fc8d2555a24d53fead7d9213adcd34f0f55675',build:'pre-alpha26',transactional:true,currentLive:true}\n"
+        },
+        {
+          "offset": 8201,
+          "before": "",
+          "after": "      if(baselineCase.currentLive){\n        // The URL and public build label are identical across this same-build\n        // upgrade. Poll the active controller and both cache generations.\n        const generation=phase==='old'?'pivot-setup2':'operation-rename1';\n        const other=phase==='old'?'operation-rename1':'pivot-setup2';\n        await page.waitForFunction(async({build,generation,other})=>{\n          const registration=await navigator.serviceWorker.getRegistration('./');\n          const controller=navigator.serviceWorker.controller;\n          if(!controller?.scriptURL.endsWith('?v='+build)||controller.state!=='activated'||registration?.active?.state!=='activated'||registration.installing||registration.waiting)return false;\n          const keys=await caches.keys(),prefix='tapcalc-pre-alpha-'+build+'-';\n          return keys.includes(prefix+generation)&&!keys.includes(prefix+other);\n        },{build,generation,other},{timeout:30000});\n        return;\n      }\n"
+        },
+        {
+          "offset": 12624,
+          "before": "      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');\n",
+          "after": "      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');\n"
+        },
+        {
+          "offset": 13567,
+          "before": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n",
+          "after": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n"
+        },
+        {
+          "offset": 14067,
+          "before": "",
+          "after": "      if(baselineCase.currentLive){\n        assert.equal(await page.locator('[data-action=\"rename\"]').count(),0);\n        assert.ok((await page.evaluate(()=>caches.keys())).includes('tapcalc-pre-alpha-pre-alpha26-pivot-setup2'));\n      }\n"
+        },
+        {
+          "offset": 15333,
+          "before": "",
+          "after": "      if(baselineCase.currentLive){\n        await page.waitForFunction(async()=>!(await caches.keys()).includes('tapcalc-pre-alpha-pre-alpha26-pivot-setup2'));\n        assert.ok(await page.getByRole('button',{name:'Rename',exact:true}).isVisible());\n      }\n"
+        },
+        {
+          "offset": 16204,
+          "before": "      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-pivot-setup2'));\n",
+          "after": "      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-operation-rename1'));\n"
+        },
+        {
+          "offset": 16530,
+          "before": "        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).match(new URL('./'+asset+'?v='+build,location.href).href),\n",
+          "after": "        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(new URL('./'+asset+'?v='+build,location.href).href),\n"
+        },
+        {
+          "offset": 16996,
+          "before": "      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-pivot-setup2')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');\n",
+          "after": "      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');\n"
+        },
+        {
+          "offset": 18096,
+          "before": "",
+          "after": "      if(baselineCase.currentLive){\n        const before=durableJob(await durableSnapshot());\n        await activate(page.getByRole('button',{name:'Rename',exact:true}));\n        await page.getByRole('textbox',{name:'Operation name'}).fill('East Side');\n        await activate(page.getByRole('button',{name:'Save name'}));\n        await waitSaved();\n        const after=durableJob(await durableSnapshot());\n        assert.equal(after.operations[0].label,'East Side');\n        assert.deepEqual(after.operations[0].state,before.operations[0].state);\n        assert.deepEqual(after.operations.slice(1),before.operations.slice(1));\n      }\n"
+        },
+        {
+          "offset": 22295,
+          "before": "",
+          "after": "      if(baselineCase.currentLive)assert.equal(await page.locator('#operations [aria-current] strong').textContent(),'East Side','Offline name survives an offline browser restart');\n"
+        }
+      ]
+    },
+    "tests/release-check.mjs": {
+      "beforeSha256": "2d205389afb9e5a1930cb0ecd8c134283018d9a4257dd5500cc3f8bd19921cda",
+      "afterSha256": "79f8b66f7f86a0a3b9c09280cb21a464d268c597379045ebaed8379852d28062",
+      "hunks": [
+        {
+          "offset": 2311,
+          "before": "",
+          "after": "    checks.push(['pre-alpha-operation-rename-ui.mjs', { TAPCALC_BROWSER: browser }]);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-operation-rename-ui.mjs": {
+      "added": true,
+      "afterSha256": "11c43fe8980ae3b6a58c6e8238e08f06b6c228eb37e5915ffd359cb4b9463ccf"
+    }
+  }
+}
