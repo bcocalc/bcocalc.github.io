@@ -100,3 +100,12 @@ dialog{width:min(550px,calc(100% - 28px));max-height:90dvh;border:1px solid var(
 .pivot-result[data-pivot-card="pipe"]{grid-column:1/-1}.pivot-result[data-pivot-card="seals"]{grid-row:span 2}.pivot-seal-options>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:baseline}.pivot-seal-options dd{margin:0}@media(max-width:700px){.pivot-result[data-pivot-card="seals"]{grid-row:auto}}
 
 .pivot-source-details{overflow-wrap:anywhere}.pivot-source-details ul{padding-inline-start:20px}
+
+/* Keep mobile navigation outside the scrolling pane to avoid iOS fixed-position drift. */
+@media (max-width:700px) {
+  html,body {overflow:hidden}
+  body {height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  #page-scroll {position:relative;min-height:0;min-width:0;overflow:auto;overscroll-behavior-y:contain;padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  #page-scroll main {padding-bottom:32px}
+  .main-nav {position:relative;inset:auto;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+}

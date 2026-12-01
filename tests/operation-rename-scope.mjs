@@ -1,11 +1,13 @@
+import {restoreMobileNavPop,mobileNavPopPaths} from './mobile-nav-pop-scope.mjs';
 // Reverse only the exact rename release before checking the older pinned sources.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const plan=JSON.parse(readFileSync(new URL('./operation-rename-scope.json',import.meta.url),'utf8'));
 const hash=source=>createHash('sha256').update(source).digest('hex');
-export const operationRenamePaths=[...Object.keys(plan.files),'tests/operation-rename-scope.mjs','tests/operation-rename-scope.json'];
+export const operationRenamePaths=[...Object.keys(plan.files),...mobileNavPopPaths,'tests/operation-rename-scope.mjs','tests/operation-rename-scope.json'];
 export function restoreOperationRename(path,source){
+  source=restoreMobileNavPop(path,source);
   const file=plan.files[path];if(!file)return source;
   assert.equal(hash(source),file.afterSha256,'Exact operation rename candidate: '+path);
   if(file.added)return source;

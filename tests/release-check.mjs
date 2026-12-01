@@ -52,6 +52,7 @@ if (!args.includes('--unit-only')) {
     checks.push(['tools-mode-reload-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['coupon-free-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-ui.mjs', { TAPCALC_BROWSER: browser }]);
+    checks.push(['pre-alpha-mobile-nav-pop-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-operation-rename-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-folding-dimensions-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-reference-cards-ui.mjs', { TAPCALC_BROWSER: browser }]);
@@ -68,7 +69,12 @@ if (!args.includes('--unit-only')) {
     checks.push(['pre-alpha-workspace-store-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-offline-control.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-cache-context-control.mjs', { TAPCALC_BROWSER: browser }]);
-    checks.push(['pre-alpha-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser }]);
+    // Use independent processes for each viewport: preserve the 180s child
+    // deadline and every installed-worker baseline rather than timing both
+    // complete suites together on a slow browser runner.
+    for (const device of ['phone', 'desktop']) {
+      checks.push(['pre-alpha-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser, TAPCALC_WORKER_DEVICE: device }]);
+    }
     checks.push(['legacy-pdf-preview-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['launch-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['launch-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser, TAPCALC_LAUNCH_ORIGIN_UNAVAILABLE: '1' }]);
@@ -80,7 +86,7 @@ if (!args.includes('--unit-only')) {
   }
 }
 for (const [file, environment] of checks) {
-  console.log('\nChecking ' + file + (environment.TAPCALC_BROWSER ? ' (' + environment.TAPCALC_BROWSER + (environment.TAPCALC_DEVICE ? ' / ' + environment.TAPCALC_DEVICE : '') + ')' : ''));
+  console.log('\nChecking ' + file + (environment.TAPCALC_BROWSER ? ' (' + environment.TAPCALC_BROWSER + ((environment.TAPCALC_DEVICE || environment.TAPCALC_WORKER_DEVICE) ? ' / ' + (environment.TAPCALC_DEVICE || environment.TAPCALC_WORKER_DEVICE) : '') + ')' : ''));
   // This suite now includes five fresh reference contexts per viewport, Home,
   // ETA and real PDF workers. Keep every assertion and allow the full collection.
   const timeout = file === 'pre-alpha-ui.mjs' ? 360000 : 180000;

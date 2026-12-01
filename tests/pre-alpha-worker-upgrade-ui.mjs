@@ -28,6 +28,9 @@ const engine=process.env.TAPCALC_BROWSER||'chromium';
 const args=process.argv.slice(2);
 if(args.length>1||args.some(arg=>arg!=='--origin-unavailable'))throw new Error('Usage: node tests/pre-alpha-worker-upgrade-ui.mjs [--origin-unavailable]');
 const originFailure=args.includes('--origin-unavailable');
+const device=process.env.TAPCALC_WORKER_DEVICE;
+if(device!==undefined&&!['phone','desktop'].includes(device))throw new Error('Invalid TAPCALC_WORKER_DEVICE');
+const viewports=device===undefined?[true,false]:[device==='phone'];
 const baseline=new Map(),writes=[];
 let phase='old',originUnavailable=false,currentBaseline=BASELINES[0];
 function source(path){
@@ -72,7 +75,8 @@ const server=createServer((request,response)=>{
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
-  const cases=BASELINES.flatMap(baselineCase=>[true,false].map(mobile=>({baselineCase,mobile})));
+  const cases=BASELINES.flatMap(baselineCase=>viewports.map(mobile=>({baselineCase,mobile})));
+  assert.equal(cases.length,BASELINES.length*viewports.length);
   for(const {baselineCase,mobile} of cases){
     currentBaseline=baselineCase;
     phase='old';
@@ -116,8 +120,8 @@ try{
       if(baselineCase.currentLive){
         // The URL and public build label are identical across this same-build
         // upgrade. Poll the active controller and both cache generations.
-        const generation=phase==='old'?'pivot-setup2':'operation-rename1';
-        const other=phase==='old'?'operation-rename1':'pivot-setup2';
+        const generation=phase==='old'?'pivot-setup2':'pinned-nav1';
+        const other=phase==='old'?'pinned-nav1':'pivot-setup2';
         await page.waitForFunction(async({build,generation,other})=>{
           const registration=await navigator.serviceWorker.getRegistration('./');
           const controller=navigator.serviceWorker.controller;
@@ -178,7 +182,7 @@ try{
     }
     async function warmOriginals(){
       const before=await durableSnapshot();
-      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');
+      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');
       for(const stage of ['tap','plug']){
         await activate(page.locator('[data-step="'+stage+'"]'));await waitSaved();
         const guide=page.locator('[data-measurement-guidance="'+stage+'"]');await activate(guide.locator(':scope > summary'));
@@ -188,7 +192,7 @@ try{
         }
         await activate(guide.locator(':scope > summary'));
       }
-      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);
+      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);
       const prior=durableJob(before),after=durableJob(await durableSnapshot());
       assert.deepEqual(after.operations.map(op=>op.state),prior.operations.map(op=>op.state));assert.deepEqual(after.original,prior.original);
     }
@@ -221,17 +225,17 @@ try{
       await warmOriginals();
       await page.locator('[data-field="cpLiManual"]').fill('101.125');await waitSaved();
       const cacheKeys=await page.evaluate(()=>caches.keys());
-      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-operation-rename1'));
+      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-pinned-nav1'));
       assert.ok(!cacheKeys.includes('tapcalc-pre-alpha-pre-alpha13'),'Stale13 cache is retired without reusing its identity');
       for(const asset of ['references.mjs','workspace.css'])assert.ok(await page.evaluate(async({build,asset})=>
-        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(new URL('./'+asset+'?v='+build,location.href).href),
+        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).match(new URL('./'+asset+'?v='+build,location.href).href),
         {build:BUILD,asset}),'Current reference asset is cached: '+asset);
       assert.ok(!cacheKeys.includes('tapcalc-pre-alpha-'+baselineCase.build),'Old experiment cache is retired: '+JSON.stringify(cacheKeys));
       assert.ok(cacheKeys.includes('tapcalc-live-sentinel')&&cacheKeys.includes('tapcalc-dev-sentinel'));
-      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));
-      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));
-      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));
-      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');
+      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));
+      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));
+      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));
+      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');
       if(originFailure)originUnavailable=true;else await context.setOffline(true);
       await page.reload();
       await page.waitForSelector('[data-field="cpLiManual"]');assert.equal(await value(),'101.125');
@@ -270,7 +274,7 @@ try{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Offline reference page does not widen');
       assert.match(await page.locator('[data-reference-qualification]').innerText(),/not verified for your Durlon grade/);
       if(mobile){
-        await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+        await page.locator('#page-scroll').evaluate(pane=>pane.scrollTo(0,pane.scrollHeight));
         const source=await card.locator('div').last().boundingBox(),nav=await page.locator('.main-nav').boundingBox();
         assert.ok(source&&nav&&source.y>=0&&source.y+source.height<=nav.y,'Offline source row clears fixed navigation');
       }

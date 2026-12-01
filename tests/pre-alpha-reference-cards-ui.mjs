@@ -24,10 +24,10 @@ try{
   await page.locator('[data-ref-filter="rating"]').selectOption('150');
   const expected=referenceView('papergaskets',{size:'12',rating:'150'}).tables[0];
   const sourceReachable=async()=>{
-    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    await page.locator('#page-scroll').evaluate(pane=>pane.scrollTo(0,pane.scrollHeight));
     const source=page.locator('.reference-row-card').last().locator('div').last();
     const rect=await source.boundingBox(),nav=await page.locator('.main-nav').boundingBox();
-    assert.ok(rect&&nav&&rect.y>=0&&rect.y+rect.height<=nav.y,'Final source row is reachable above fixed navigation');
+    assert.ok(rect&&nav&&rect.y>=0&&rect.y+rect.height<=nav.y,'Final source row is reachable above pinned navigation');
     assert.match(await source.innerText(),/Source/);
   };
   const audit=async()=>{

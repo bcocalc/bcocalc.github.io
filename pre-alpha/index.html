@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d1727">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'">
   <title>TapCalc V.3</title>
@@ -16,6 +16,7 @@
   <script type="module" src="./workspace.mjs?v=pre-alpha26"></script>
 </head>
 <body>
+  <div id="page-scroll">
   <header class="masthead">
     <button id="menu-toggle" class="quiet menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="app-menu"><span aria-hidden="true">&#9776;</span></button>
     <a class="wordmark" href="#home" data-page="home" aria-label="TapCalc V.3 Home"><span class="brand-icon" aria-hidden="true">T/</span>TapCalc V.3<span class="edition">BUILD 26</span></a>
@@ -73,6 +74,7 @@
     <section id="references" aria-labelledby="references-title" hidden><header class="library-heading"><div><p class="eyebrow">READ-ONLY FIELD TOOLS</p><h1 id="references-title" tabindex="-1">References</h1><p>One topic at a time. Your job and current step stay in place.</p></div><button data-page="workspace">Back to workspace</button></header><div id="reference-browser"></div></section>
     <section id="settings" aria-labelledby="settings-title" hidden><header class="library-heading"><div><p class="eyebrow">THIS WORKSPACE</p><h1 id="settings-title" tabindex="-1">Settings</h1></div><button data-page="workspace">Back to workspace</button></header><label class="field settings-theme">Appearance<select id="settings-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label><p class="result-hint">Working copies save separately on this device. Shared jobs open as complete read-only records. Load Job creates a separate working copy; Save Job adds a new shared snapshot when connected. No live/dev saves or existing cloud records are deleted or migrated.</p><p>Use the underlined abbreviations with a mouse, keyboard focus, or a tap. Measurement help buttons offer a larger phone target. Escape closes help.</p><p><a data-legacy-fallback href="../measurement-card.html?legacy=1&amp;v=3.0.0-livefix21">Open legacy calculator</a></p></section>
   </main>
+  </div>
   <nav class="main-nav" aria-label="Main navigation"><button data-page="home" aria-current="page"><span aria-hidden="true">&#8962;</span>Home</button><button data-page="workspace"><span aria-hidden="true">&#9638;</span>Workspace</button><button data-page="library"><span aria-hidden="true">&#9776;</span>Saved jobs</button></nav>
   <dialog id="details-dialog"><form id="details-form"><div class="dialog-heading"><h2>Job details</h2><button type="button" data-close="details-dialog" aria-label="Close job details">&times;</button></div><div id="details-fields"></div><button class="primary" type="submit">Save details</button></form></dialog>
   <dialog id="add-dialog"><div class="dialog-heading"><h2>Add an operation</h2><button data-close="add-dialog" aria-label="Close add operation">&times;</button></div><p>Each operation keeps its own measurements.</p><div class="add-options"><button data-add-type="Hot Tap">1. Hot Tap <span>Hot tap only</span></button><button data-add-type="Line Stop">2. Line Stop <span>Hot tap, line stop, then completion plug</span></button><button data-add-type="Tap &amp; Complete">3. Tap &amp; Complete <span>Hot tap, then completion plug</span></button><button data-add-type="HTP">4. HTP <span>Exact HTP chart and TCO</span></button><button data-add-type="Hi-Stop">5. Hi-Stop <span>Distinct LI, TCO, PSD and Plug Set</span></button></div></dialog>

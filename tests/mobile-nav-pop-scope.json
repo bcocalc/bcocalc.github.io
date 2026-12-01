@@ -1,0 +1,262 @@
+{
+  "base": "c5b6827ce7df1a8ed1cd9f634dc52174112abb40",
+  "files": {
+    "pre-alpha/auxiliary.mjs": {
+      "beforeSha256": "5bcd92240cb4607f6dd9ec2f924fa7f2253c4accb552dc0f2f39039b97f68a50",
+      "afterSha256": "0c835fe7e683c787b2f140a442d16c4acd336823c45e901401ed82678bf41715",
+      "hunks": [
+        {
+          "offset": 808,
+          "before": "  function openMenu(){const r=toggle.getBoundingClientRect();menu.style.top=r.bottom+scrollY+8+'px';menu.style.left=r.left+scrollX+'px';menu.hidden=false;toggle.setAttribute('aria-expanded','true');menu.querySelector('button').focus({preventScroll:true});}\n",
+          "after": "  function openMenu(){const r=toggle.getBoundingClientRect();const pane=$('page-scroll'),bounds=pane?.getBoundingClientRect();const inside=pane&&getComputedStyle(pane).position==='relative';menu.style.top=r.bottom+(inside?pane.scrollTop-bounds.top:scrollY)+8+'px';menu.style.left=r.left+(inside?pane.scrollLeft-bounds.left:scrollX)+'px';menu.hidden=false;toggle.setAttribute('aria-expanded','true');menu.querySelector('button').focus({preventScroll:true});}\n"
+        }
+      ]
+    },
+    "pre-alpha/index.html": {
+      "beforeSha256": "99c785768098dfc6936f0b7fca5eb6bb39b84aea374afcd12862e2dbcce3ffe3",
+      "afterSha256": "4d127906979ef02f38db052424038b5348a6a35abf5ad361ffdffc4adfd92601",
+      "hunks": [
+        {
+          "offset": 65,
+          "before": "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n",
+          "after": "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
+        },
+        {
+          "offset": 990,
+          "before": "",
+          "after": "  <div id=\"page-scroll\">\n"
+        },
+        {
+          "offset": 9696,
+          "before": "",
+          "after": "  </div>\n"
+        }
+      ]
+    },
+    "pre-alpha/model.mjs": {
+      "beforeSha256": "c3bd9a46c4d4f9bc250fe295c8a951a95f5f4503cbcc27b0ceb1ccfd87714c79",
+      "afterSha256": "580d83fa5779e533d5f48cccccb3bbb5770d080d44c4d91d162ffa1132397668",
+      "hunks": [
+        {
+          "offset": 10485,
+          "before": "// The new control is deliberately scoped to Hot Tap operations. Imported legacy\n// htActualPop/htFieldBasis remain untouched and do not silently activate it.\nexport const actualPopEligible = operation => operationType(operation)==='Hot Tap' && stepsFor(operation).includes('tap');\n",
+          "after": "// Only the standard Hot tap stage of Hot Tap and Line Stop operations may\n// apply measured POP. Keep each override separate, including legacy imports.\nconst actualPopKeys=operation=>{\n  if(!stepsFor(operation).includes('tap'))return null;\n  switch(operationType(operation)){\n    case 'Hot Tap': return {input:'v3ActualPopInput',applied:'v3ActualPop'};\n    case 'Line Stop': return {input:'v3LineStopActualPopInput',applied:'v3LineStopActualPop'};\n    default: return null;\n  }\n};\nexport const actualPopInputKey=operation=>actualPopKeys(operation)?.input;\nexport const actualPopEligible=operation=>actualPopKeys(operation)!==null;\n"
+        },
+        {
+          "offset": 11333,
+          "before": "  const saved=operation.state.v3ActualPop;\n  return actualPopEligible(operation)&&saved?.version===1&&typeof saved.reading==='string'&&Number.isFinite(number(saved.reading)) ? number(saved.reading) : null;\n",
+          "after": "  const keys=actualPopKeys(operation),saved=keys&&operation.state[keys.applied];\n  return saved?.version===1&&typeof saved.reading==='string'&&Number.isFinite(number(saved.reading))?number(saved.reading):null;\n"
+        },
+        {
+          "offset": 11589,
+          "before": "  if(!actualPopEligible(operation)||!Number.isFinite(number(operation.state.v3ActualPopInput)))return false;\n  operation.state.v3ActualPop={version:1,reading:operation.state.v3ActualPopInput};\n",
+          "after": "  const keys=actualPopKeys(operation),reading=keys&&operation.state[keys.input];\n  if(!keys||!Number.isFinite(number(reading)))return false;\n  operation.state[keys.applied]={version:1,reading};\n"
+        },
+        {
+          "offset": 11844,
+          "before": "  if(!actualPopEligible(operation))return false;\n  delete operation.state.v3ActualPop;\n",
+          "after": "  const keys=actualPopKeys(operation);\n  if(!keys)return false;\n  delete operation.state[keys.applied];\n"
+        }
+      ]
+    },
+    "pre-alpha/service-worker.js": {
+      "beforeSha256": "6cc8d3c730825826a97f93124511177e2905066333cef7e48769d763cbb4be93",
+      "afterSha256": "1bd783eecf0c4d5d4fccdd11991a9cea003bbe75e5460bd0515d4f4ae1872052",
+      "hunks": [
+        {
+          "offset": 66,
+          "before": "const CACHE = PREFIX + BUILD + '-operation-rename1';\n",
+          "after": "const CACHE = PREFIX + BUILD + '-pinned-nav1';\n"
+        }
+      ]
+    },
+    "pre-alpha/workspace.css": {
+      "beforeSha256": "6d4c9cf2e576a584b71e8e248374cc5631515c42ac681171d6a0a35d894700a4",
+      "afterSha256": "6dd5c7bb1f51f48446c4ae8cf0f68bc74e69b2623e104dc7c9a9b4af9d3f6491",
+      "hunks": [
+        {
+          "offset": 34958,
+          "before": "",
+          "after": "\n/* Keep mobile navigation outside the scrolling pane to avoid iOS fixed-position drift. */\n@media (max-width:700px) {\n  html,body {overflow:hidden}\n  body {height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}\n  #page-scroll {position:relative;min-height:0;min-width:0;overflow:auto;overscroll-behavior-y:contain;padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}\n  #page-scroll main {padding-bottom:32px}\n  .main-nav {position:relative;inset:auto;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}\n}\n"
+        }
+      ]
+    },
+    "pre-alpha/workspace.mjs": {
+      "beforeSha256": "aa65bcaf5088688b75498a3c706b7cd8921e6d8f43be0218adb41765e35d88a6",
+      "afterSha256": "2b88bf301f7f03ca02aad8e33c8b29d86b67d3da9321cb62236d0c0414c7a6d7",
+      "hunks": [
+        {
+          "offset": 1092,
+          "before": "import {actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';\n",
+          "after": "import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';\n"
+        },
+        {
+          "offset": 11685,
+          "before": "",
+          "after": "const phoneLayout=window.matchMedia?.('(max-width:700px)');\nconst pageScroller=()=>phoneLayout?.matches?$('page-scroll'):window;\n"
+        },
+        {
+          "offset": 12841,
+          "before": "  if(changed)scrollPositions[currentPage]=window.scrollY;\n",
+          "after": "  const scroller=pageScroller();\n  if(changed)scrollPositions[currentPage]=scroller===window?window.scrollY:scroller.scrollTop;\n"
+        },
+        {
+          "offset": 13491,
+          "before": "  if(changed)window.scrollTo({top:scrollPositions[name]||0,behavior:'instant'});\n",
+          "after": "  if(changed)scroller.scrollTo({top:scrollPositions[name]||0,behavior:'instant'});\n"
+        },
+        {
+          "offset": 20768,
+          "before": "  }).join('')+(stage==='tap'&&actualPopEligible(op)?fieldMarkup(['v3ActualPopInput','Actual pilot on pipe (POP)','text','Optional measured rod reading. Apply below to use it; typing alone does not change results.'],op.state.v3ActualPopInput):'')+measurementHelpMarkup(op,stage);\n",
+          "after": "  }).join('')+(stage==='tap'&&actualPopEligible(op)?fieldMarkup([actualPopInputKey(op),'Actual pilot on pipe (POP)','text','Optional measured rod reading for this Hot tap step only. Apply below to use it; typing alone does not change results.'],op.state[actualPopInputKey(op)]):'')+measurementHelpMarkup(op,stage);\n"
+        },
+        {
+          "offset": 27462,
+          "before": "  const actual=actualPopFor(op),draft=number(op.state.v3ActualPopInput);\n  return '<section class=\"actual-pop-panel\" aria-label=\"Actual POP adjustment\"><p>Calculated POP: <strong data-calculated-pop>'+inchMarkup(calculatedPop(op))+'</strong></p><p data-actual-pop-status role=\"status\">'+(actual===null?'Using calculated POP.':'Applied actual POP: '+format(actual)+' in. Downstream Hot Tap results use this reading until reset.')+'</p><button type=\"button\" data-actual-pop-apply'+(!Number.isFinite(draft)?' disabled':'')+'>Apply actual POP</button> <button type=\"button\" data-actual-pop-reset'+(actual===null?' disabled':'')+'>Use calculated POP</button>'+(String(op.state.v3ActualPopInput??'').trim()&&!Number.isFinite(draft)?'<p role=\"alert\">Actual POP must be a valid number or fraction.</p>':'')+'</section>';\n",
+          "after": "  const actual=actualPopFor(op),draft=number(op.state[actualPopInputKey(op)]);\n  return '<section class=\"actual-pop-panel\" aria-label=\"Actual POP adjustment\"><p>Calculated POP: <strong data-calculated-pop>'+inchMarkup(calculatedPop(op))+'</strong></p><p data-actual-pop-status role=\"status\">'+(actual===null?'Using calculated POP.':'Applied actual POP: '+format(actual)+' in. Downstream Hot Tap results use this reading until reset.')+'</p><button type=\"button\" data-actual-pop-apply'+(!Number.isFinite(draft)?' disabled':'')+'>Apply actual POP</button> <button type=\"button\" data-actual-pop-reset'+(actual===null?' disabled':'')+'>Use calculated POP</button>'+(String(op.state[actualPopInputKey(op)]??'').trim()&&!Number.isFinite(draft)?'<p role=\"alert\">Actual POP must be a valid number or fraction.</p>':'')+'</section>';\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-actual-pop-ui.mjs": {
+      "beforeSha256": "cf46d47e8cb87bd3207624f9939646ff2932d0d6c3b714502b9aa41e6aeafe0f",
+      "afterSha256": "8982a2b6ff4c3b6d4a2ff3964fadf133c33be6d9fae3109b79b61fb8d1d7d2bf",
+      "hunks": [
+        {
+          "offset": 5548,
+          "before": " await page.waitForFunction(async()=>{const cache=await caches.open('tapcalc-pre-alpha-pre-alpha26-operation-rename1');return (await Promise.all(['index.html','workspace.mjs?v=pre-alpha26','model.mjs?v=pre-alpha26','workspace.css?v=pre-alpha26'].map(file=>cache.match(new URL(file,location.href).href)))).every(Boolean);},null,{timeout:30000});\n",
+          "after": " await page.waitForFunction(async()=>{const cache=await caches.open('tapcalc-pre-alpha-pre-alpha26-pinned-nav1');return (await Promise.all(['index.html','workspace.mjs?v=pre-alpha26','model.mjs?v=pre-alpha26','workspace.css?v=pre-alpha26'].map(file=>cache.match(new URL(file,location.href).href)))).every(Boolean);},null,{timeout:30000});\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-actual-pop.mjs": {
+      "beforeSha256": "3452ef864528f3a2448f91a5c01c367504540b5584325df5ba0e0ae716c12d1e",
+      "afterSha256": "ba4aa383e65aeb6544cdc172b770014c5d649eec66cd64a0d14def586b1c8018",
+      "hunks": [
+        {
+          "offset": 2363,
+          "before": "for(const type of ['Line Stop','Tap & Complete','Completion Plug','HTP','Hi-Stop','Unknown']){\n",
+          "after": "for(const type of ['Tap & Complete','Completion Plug','HTP','Hi-Stop','Unknown']){\n"
+        },
+        {
+          "offset": 2973,
+          "before": "",
+          "after": "const line={...op,id:'line',operationType:'Line Stop',state:{...structuredClone(state),lsMd:'47',lsLd:'2',lsTravel:'21',lsMachineTravel:'55',cpStart:'6',cpJbf:'3',cpLd:'1',cpPt:'4',v3ActualPopInput:'99',v3ActualPop:{version:1,reading:'99'}}};\nconst stateBefore=structuredClone(line.state);\nconst untouched=['pipe','stop','plug'].map(stage=>resultsFor(line,stage));\nconst lineTap=()=>Object.fromEntries(resultsFor(line,'tap'));\nassert.equal(actualPopFor(line),null,'Old Hot Tap reading stays inactive');\nassert.equal(applyActualPop(line),false,'Old draft stays inactive');\nline.state.v3LineStopActualPopInput='18 1/2';\nassert.equal(lineTap()['Pilot on pipe'],17);\nassert.equal(applyActualPop(line),true);\nassert.equal(actualPopFor(JSON.parse(JSON.stringify(line))),18.5);\nfor(const [label,value]of Object.entries({'Pilot on pipe':18.5,'Cutter on pipe':19.5,'Rod BCO':19.5+bco,'Total travel':14.5+bco,'Lower in':13.5,'Maximum cut out (MCO)':9,'Rod MCO':27.5}))assert.equal(lineTap()[label],value,label);\nassert.deepEqual(['pipe','stop','plug'].map(stage=>resultsFor(line,stage)),untouched);\nassert.deepEqual(Object.fromEntries(Object.keys(stateBefore).map(key=>[key,line.state[key]])),stateBefore);\nassert.equal(reviewSections(line).find(s=>s.stage==='tap').mode,'Applied actual POP');\nassert.match(buildExportText({...job,operations:[line]}),/Applied actual POP: 18\\.5000 in/);\nassert.equal(resetActualPop(line),true);assert.equal(lineTap()['Pilot on pipe'],17);\nassert.deepEqual(line.state.v3ActualPop,stateBefore.v3ActualPop);\nassert.equal(applyActualPop({...line,state:{...line.state,lineStopVariant:'unhandled'}}),false);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-original-figures-ui.mjs": {
+      "beforeSha256": "e893974b691bc5281e0b1a2149dc9a0d73f609d5c914c40f0fb2f2c406df8f67",
+      "afterSha256": "e6af204e6d9c5259ffbe7865fe046685d2bd8195b44129ba4ffae5b369a2e4a8",
+      "hunks": [
+        {
+          "offset": 14867,
+          "before": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n",
+          "after": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-reference-cards-ui.mjs": {
+      "beforeSha256": "3be0e4cb650850ad2b28b76acbacbb5d754cfd4207461f8630957c706ff9f780",
+      "afterSha256": "fba5095e34d96a3949c86b810ebc0aa35e094f7a97ec51097c7b1ec5f0691c59",
+      "hunks": [
+        {
+          "offset": 1821,
+          "before": "    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));\n",
+          "after": "    await page.locator('#page-scroll').evaluate(pane=>pane.scrollTo(0,pane.scrollHeight));\n"
+        },
+        {
+          "offset": 2088,
+          "before": "    assert.ok(rect&&nav&&rect.y>=0&&rect.y+rect.height<=nav.y,'Final source row is reachable above fixed navigation');\n",
+          "after": "    assert.ok(rect&&nav&&rect.y>=0&&rect.y+rect.height<=nav.y,'Final source row is reachable above pinned navigation');\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-release-identity.mjs": {
+      "beforeSha256": "1e06355cd630124b046d409cf7d7c36e68b7e5aac4561222497be6d8dd111a80",
+      "afterSha256": "769b96fe8dc58880737222e1f3b9bd7a0ae25dbcccf8f5981a0f9841d0faf12c",
+      "hunks": [
+        {
+          "offset": 1248,
+          "before": "assert.equal(worker.identity.CACHE,'tapcalc-pre-alpha-'+BUILD+'-operation-rename1');\n",
+          "after": "assert.equal(worker.identity.CACHE,'tapcalc-pre-alpha-'+BUILD+'-pinned-nav1');\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-worker-upgrade-ui.mjs": {
+      "beforeSha256": "27b34c770d29469e848bd02b9443b4a8a6847b24d408961b1f142540a774d06f",
+      "afterSha256": "e9b0a8c3c9e0fee5cd8fbb15df2664f19769af500ca6d70944c62638a9e2ddcc",
+      "hunks": [
+        {
+          "offset": 1933,
+          "before": "",
+          "after": "const device=process.env.TAPCALC_WORKER_DEVICE;\nif(device!==undefined&&!['phone','desktop'].includes(device))throw new Error('Invalid TAPCALC_WORKER_DEVICE');\nconst viewports=device===undefined?[true,false]:[device==='phone'];\n"
+        },
+        {
+          "offset": 4637,
+          "before": "  const cases=BASELINES.flatMap(baselineCase=>[true,false].map(mobile=>({baselineCase,mobile})));\n",
+          "after": "  const cases=BASELINES.flatMap(baselineCase=>viewports.map(mobile=>({baselineCase,mobile})));\n  assert.equal(cases.length,BASELINES.length*viewports.length);\n"
+        },
+        {
+          "offset": 8679,
+          "before": "        const generation=phase==='old'?'pivot-setup2':'operation-rename1';\n        const other=phase==='old'?'operation-rename1':'pivot-setup2';\n",
+          "after": "        const generation=phase==='old'?'pivot-setup2':'pinned-nav1';\n        const other=phase==='old'?'pinned-nav1':'pivot-setup2';\n"
+        },
+        {
+          "offset": 12900,
+          "before": "      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');\n",
+          "after": "      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');\n"
+        },
+        {
+          "offset": 13837,
+          "before": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n",
+          "after": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n"
+        },
+        {
+          "offset": 16468,
+          "before": "      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-operation-rename1'));\n",
+          "after": "      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-pinned-nav1'));\n"
+        },
+        {
+          "offset": 16788,
+          "before": "        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(new URL('./'+asset+'?v='+build,location.href).href),\n",
+          "after": "        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).match(new URL('./'+asset+'?v='+build,location.href).href),\n"
+        },
+        {
+          "offset": 17248,
+          "before": "      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-operation-rename1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');\n",
+          "after": "      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');\n"
+        },
+        {
+          "offset": 20899,
+          "before": "        await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));\n",
+          "after": "        await page.locator('#page-scroll').evaluate(pane=>pane.scrollTo(0,pane.scrollHeight));\n"
+        }
+      ]
+    },
+    "tests/release-check.mjs": {
+      "beforeSha256": "79f8b66f7f86a0a3b9c09280cb21a464d268c597379045ebaed8379852d28062",
+      "afterSha256": "31f7e577f4736a928b7bbf58822077039cbb9e6e084bc70f891a6f7d8e17ac41",
+      "hunks": [
+        {
+          "offset": 2311,
+          "before": "",
+          "after": "    checks.push(['pre-alpha-mobile-nav-pop-ui.mjs', { TAPCALC_BROWSER: browser }]);\n"
+        },
+        {
+          "offset": 3724,
+          "before": "    checks.push(['pre-alpha-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser }]);\n",
+          "after": "    // Use independent processes for each viewport: preserve the 180s child\n    // deadline and every installed-worker baseline rather than timing both\n    // complete suites together on a slow browser runner.\n    for (const device of ['phone', 'desktop']) {\n      checks.push(['pre-alpha-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser, TAPCALC_WORKER_DEVICE: device }]);\n    }\n"
+        },
+        {
+          "offset": 4748,
+          "before": "  console.log('\\nChecking ' + file + (environment.TAPCALC_BROWSER ? ' (' + environment.TAPCALC_BROWSER + (environment.TAPCALC_DEVICE ? ' / ' + environment.TAPCALC_DEVICE : '') + ')' : ''));\n",
+          "after": "  console.log('\\nChecking ' + file + (environment.TAPCALC_BROWSER ? ' (' + environment.TAPCALC_BROWSER + ((environment.TAPCALC_DEVICE || environment.TAPCALC_WORKER_DEVICE) ? ' / ' + (environment.TAPCALC_DEVICE || environment.TAPCALC_WORKER_DEVICE) : '') + ')' : ''));\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-mobile-nav-pop-ui.mjs": {
+      "added": true,
+      "afterSha256": "6c54a9725ab016954243395bd8e1895712d6ce5a4caa88595fff52596224b4ca"
+    }
+  }
+}

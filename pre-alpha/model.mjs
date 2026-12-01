@@ -190,22 +190,33 @@ export function stepsFor(operation) {
   if (type === 'Hi-Stop' || type === 'HTP') return ['setup','pipe','saved','review'];
   return type === 'Hot Tap' ? ['setup','pipe','tap','review'] : ['setup','saved','review'];
 }
-// The new control is deliberately scoped to Hot Tap operations. Imported legacy
-// htActualPop/htFieldBasis remain untouched and do not silently activate it.
-export const actualPopEligible = operation => operationType(operation)==='Hot Tap' && stepsFor(operation).includes('tap');
+// Only the standard Hot tap stage of Hot Tap and Line Stop operations may
+// apply measured POP. Keep each override separate, including legacy imports.
+const actualPopKeys=operation=>{
+  if(!stepsFor(operation).includes('tap'))return null;
+  switch(operationType(operation)){
+    case 'Hot Tap': return {input:'v3ActualPopInput',applied:'v3ActualPop'};
+    case 'Line Stop': return {input:'v3LineStopActualPopInput',applied:'v3LineStopActualPop'};
+    default: return null;
+  }
+};
+export const actualPopInputKey=operation=>actualPopKeys(operation)?.input;
+export const actualPopEligible=operation=>actualPopKeys(operation)!==null;
 export const calculatedPop = operation => number(operation.state.start)+(number(operation.state.md)+hotTapLostDistance(operation.state)*(operation.state.ldSign==='-'?-1:1));
 export function actualPopFor(operation) {
-  const saved=operation.state.v3ActualPop;
-  return actualPopEligible(operation)&&saved?.version===1&&typeof saved.reading==='string'&&Number.isFinite(number(saved.reading)) ? number(saved.reading) : null;
+  const keys=actualPopKeys(operation),saved=keys&&operation.state[keys.applied];
+  return saved?.version===1&&typeof saved.reading==='string'&&Number.isFinite(number(saved.reading))?number(saved.reading):null;
 }
 export function applyActualPop(operation) {
-  if(!actualPopEligible(operation)||!Number.isFinite(number(operation.state.v3ActualPopInput)))return false;
-  operation.state.v3ActualPop={version:1,reading:operation.state.v3ActualPopInput};
+  const keys=actualPopKeys(operation),reading=keys&&operation.state[keys.input];
+  if(!keys||!Number.isFinite(number(reading)))return false;
+  operation.state[keys.applied]={version:1,reading};
   return true;
 }
 export function resetActualPop(operation) {
-  if(!actualPopEligible(operation))return false;
-  delete operation.state.v3ActualPop;
+  const keys=actualPopKeys(operation);
+  if(!keys)return false;
+  delete operation.state[keys.applied];
   return true;
 }
 export function resultsFor(operation, stage) {

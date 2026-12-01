@@ -11,7 +11,7 @@ import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha26';
 import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha26';
 import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha26';
 import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha26';
-import {actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
+import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
 import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha26';
 const $ = id => document.getElementById(id);
 installMeasurementFigures(document);
@@ -157,6 +157,8 @@ window.addEventListener('beforeunload',event=>{
     event.preventDefault();event.returnValue='';
   }
 });
+const phoneLayout=window.matchMedia?.('(max-width:700px)');
+const pageScroller=()=>phoneLayout?.matches?$('page-scroll'):window;
 const pageNames=['home','workspace','library','references','settings','shared-view'];
 function routeFromLocation() {if(location.hash.startsWith('#shared/'))return 'library';const name=location.hash.slice(1);if(name==='shared-view'&&!modernSharing?.hasSelection?.())return 'library';return pageNames.includes(name)?name:'home';}
 function renderHome() {
@@ -173,7 +175,8 @@ function page(name,{recordHistory=true,moveFocus=true}={}) {
   // A workspace link never creates a job. Empty workspaces return to Home.
   if(name==='workspace'&&!active)name='home';
   const changed=currentPage!==name;
-  if(changed)scrollPositions[currentPage]=window.scrollY;
+  const scroller=pageScroller();
+  if(changed)scrollPositions[currentPage]=scroller===window?window.scrollY:scroller.scrollTop;
   if(changed&&name==='shared-view'){clearTimeout(noticeTimer);$('notice').hidden=true;}
   if(name==='home')renderHome();
   if(name==='workspace'&&$('job-workspace').hidden)renderWorkspace();
@@ -183,7 +186,7 @@ function page(name,{recordHistory=true,moveFocus=true}={}) {
   });
   if(name==='library')renderLibrary();
   auxiliary?.closeMenu(false);currentPage=name;
-  if(changed)window.scrollTo({top:scrollPositions[name]||0,behavior:'instant'});
+  if(changed)scroller.scrollTo({top:scrollPositions[name]||0,behavior:'instant'});
   if(recordHistory&&history.state?.preAlphaPage!==name)history.pushState({preAlphaPage:name},'','#'+name);
   if(name!=='shared-view')void modernSharing?.handleRoute();
   // Do not leave keyboard/screen-reader focus inside the now-hidden page or menu.
@@ -258,7 +261,7 @@ function renderWorkspace() {
     if((key==='lsLiManual'||key==='cpLiManual') && ![true,'true'].includes(op.state[key+'Toggle']))return '';
     const value=key==='operationType'?operationType(op):key==='machineType'?active.sharedState.machineType:key==='htpMachine'?op.state.htpMachine??'360':key==='preAlphaPipeOD'?format(pipeOD(op.state)).replace('--',''):key==='bcoSchedule'?(op.state.bcoSchedule || (String(op.state.bcoPipeID??'').trim()?'custom':'')):op.state[key];
     return fieldMarkup(field,value);
-  }).join('')+(stage==='tap'&&actualPopEligible(op)?fieldMarkup(['v3ActualPopInput','Actual pilot on pipe (POP)','text','Optional measured rod reading. Apply below to use it; typing alone does not change results.'],op.state.v3ActualPopInput):'')+measurementHelpMarkup(op,stage);
+  }).join('')+(stage==='tap'&&actualPopEligible(op)?fieldMarkup([actualPopInputKey(op),'Actual pilot on pipe (POP)','text','Optional measured rod reading for this Hot tap step only. Apply below to use it; typing alone does not change results.'],op.state[actualPopInputKey(op)]):'')+measurementHelpMarkup(op,stage);
   $('back').disabled=steps.indexOf(stage)===0;
   $('next').textContent=stage==='review'?'Open job library':'Next: '+stages[steps[steps.indexOf(stage)+1]][0]+' \u2192';
   renderResults();
@@ -309,8 +312,8 @@ function operationReviewMarkup(op) {
 }
 function actualPopMarkup(op) {
   if(!actualPopEligible(op))return '';
-  const actual=actualPopFor(op),draft=number(op.state.v3ActualPopInput);
-  return '<section class="actual-pop-panel" aria-label="Actual POP adjustment"><p>Calculated POP: <strong data-calculated-pop>'+inchMarkup(calculatedPop(op))+'</strong></p><p data-actual-pop-status role="status">'+(actual===null?'Using calculated POP.':'Applied actual POP: '+format(actual)+' in. Downstream Hot Tap results use this reading until reset.')+'</p><button type="button" data-actual-pop-apply'+(!Number.isFinite(draft)?' disabled':'')+'>Apply actual POP</button> <button type="button" data-actual-pop-reset'+(actual===null?' disabled':'')+'>Use calculated POP</button>'+(String(op.state.v3ActualPopInput??'').trim()&&!Number.isFinite(draft)?'<p role="alert">Actual POP must be a valid number or fraction.</p>':'')+'</section>';
+  const actual=actualPopFor(op),draft=number(op.state[actualPopInputKey(op)]);
+  return '<section class="actual-pop-panel" aria-label="Actual POP adjustment"><p>Calculated POP: <strong data-calculated-pop>'+inchMarkup(calculatedPop(op))+'</strong></p><p data-actual-pop-status role="status">'+(actual===null?'Using calculated POP.':'Applied actual POP: '+format(actual)+' in. Downstream Hot Tap results use this reading until reset.')+'</p><button type="button" data-actual-pop-apply'+(!Number.isFinite(draft)?' disabled':'')+'>Apply actual POP</button> <button type="button" data-actual-pop-reset'+(actual===null?' disabled':'')+'>Use calculated POP</button>'+(String(op.state[actualPopInputKey(op)]??'').trim()&&!Number.isFinite(draft)?'<p role="alert">Actual POP must be a valid number or fraction.</p>':'')+'</section>';
 }
 function renderResults() {
   const op=operation(); if(!op)return;

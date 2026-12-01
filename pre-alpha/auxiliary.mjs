@@ -9,7 +9,7 @@ export function initAuxiliary({getOperation,getMachine,persist,onEtaChanged,noti
   createReferences($('reference-browser'),{getOperation});
   const menu=$('app-menu'),toggle=$('menu-toggle');let etaTrigger=null;
   function closeMenu(restoreFocus=false){menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(restoreFocus)toggle.focus({preventScroll:true});}
-  function openMenu(){const r=toggle.getBoundingClientRect();menu.style.top=r.bottom+scrollY+8+'px';menu.style.left=r.left+scrollX+'px';menu.hidden=false;toggle.setAttribute('aria-expanded','true');menu.querySelector('button').focus({preventScroll:true});}
+  function openMenu(){const r=toggle.getBoundingClientRect();const pane=$('page-scroll'),bounds=pane?.getBoundingClientRect();const inside=pane&&getComputedStyle(pane).position==='relative';menu.style.top=r.bottom+(inside?pane.scrollTop-bounds.top:scrollY)+8+'px';menu.style.left=r.left+(inside?pane.scrollLeft-bounds.left:scrollX)+'px';menu.hidden=false;toggle.setAttribute('aria-expanded','true');menu.querySelector('button').focus({preventScroll:true});}
   toggle.addEventListener('click',()=>menu.hidden?openMenu():closeMenu(true));
   $('menu-close').addEventListener('click',()=>closeMenu(true));
   document.addEventListener('click',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!toggle.contains(event.target))closeMenu();if(event.target.closest('#app-menu [data-page]'))closeMenu();});
