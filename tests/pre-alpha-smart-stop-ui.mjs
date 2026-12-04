@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {createRequire} from 'node:module';
+import {normalizeJob, STORAGE_KEY, SMART_STOP_INPUTS, chooseOperationType, operationType, stepsFor, resultsFor} from '../pre-alpha/model.mjs';
+import {buildExportText} from '../pre-alpha/exports.mjs';
+import {readWorkspaceSnapshot,waitForWorkspaceSave} from './pre-alpha-workspace-test-helpers.mjs';
+const pw=createRequire(import.meta.url)('playwright');
+const engine=process.env.TAPCALC_BROWSER||'chromium';
+const server=spawn(process.execPath,['tests/sync-preview.mjs'],{stdio:['ignore','pipe','inherit']});
+let browser;
+try{
+  const [output]=await once(server.stdout,'data');
+  const base=String(output).match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+  browser=await pw[engine].launch({headless:true,...(engine==='chromium'&&process.env.TAPCALC_CHROMIUM_PATH?{executablePath:process.env.TAPCALC_CHROMIUM_PATH}:{})});
+  for(const mobile of [true,false]){
+    const context=await browser.newContext({...mobile?pw.devices['iPhone 13']:{viewport:{width:1280,height:800}},serviceWorkers:'block'});
+    const page=await context.newPage(), external=[], errors=[];
+    const action=locator=>mobile?locator.tap():locator.click();
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('**/*',route=>{if(route.request().url().startsWith(base+'/'))return route.continue();external.push(route.request().url());return route.abort();});
+    const job=normalizeJob({id:'isolated-smart-stop',source:'experimental',jobBundle:{selectedOperationId:'existing',operations:[
+      {id:'existing',label:'Line Stop 1',operationType:'Line Stop',state:{bcoPipeMaterial:'CarbonSteel',bcoPipeOD:'24.0',md:'11',lsLd:'2.125'},workspaceStage:'pipe'}
+    ]}});
+    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha26',activeId:job.id,jobs:[job]}));},{job,key:STORAGE_KEY});
+    await page.goto(base+'/pre-alpha/#workspace');
+    const add=page.getByRole('button',{name:'+ Add operation',exact:true});
+    await add.waitFor();
+    await waitForWorkspaceSave(page);
+    const snap=async()=>(await readWorkspaceSnapshot(page)).jobs.find(item=>item.id===job.id);
+    const before=await snap();
+    await action(add);
+    await action(page.locator('[data-add-type="Smart Stop"]'));
+    await action(page.locator('[data-step="smartStop"]'));
+    const fields=SMART_STOP_INPUTS.map(([key])=>page.locator('[data-field="'+key+'"]'));
+    for(const f of fields)assert.equal(await f.inputValue(),'');
+    await fields[0].fill('3 1/8');await fields[1].fill('oops');
+    assert.match(await page.locator('[data-warning-code="invalid-smartStopLd2"]').textContent(),/valid number or fraction/);
+    await fields[1].fill('4.0625');await fields[2].fill('7 1/2');
+    await action(page.getByRole('button',{name:'Open SmartStop reference'}));
+    assert.equal(await page.locator('#reference-category').inputValue(),'smartstop');
+    await action(page.locator('.main-nav [data-page="workspace"]'));
+    assert.equal(await fields[2].inputValue(),'7 1/2');
+    await waitForWorkspaceSave(page);
+    await page.reload();
+    await fields[2].waitFor();
+    assert.deepEqual(await Promise.all(fields.map(f=>f.inputValue())),['3 1/8','4.0625','7 1/2']);
+    await action(page.locator('[data-step="review"]'));
+    const review=page.locator('[data-review-stage="smartStop"]');
+    assert.match(await review.textContent(),/Manually recorded/);
+    assert.match(await review.textContent(),/7.5000 in/);
+    assert.equal(await page.locator('[data-review-stage="stop"]').count(),0);
+    const after=await snap(),smart=after.operations[1];
+    assert.deepEqual(after.operations[0],before.operations[0]);
+    assert.equal(operationType(smart),'Smart Stop');
+    assert.deepEqual(stepsFor(smart),['setup','smartStop','review']);
+    for(const stage of ['smartStop','pipe','tap','stop','plug'])assert.deepEqual(resultsFor(smart,stage),[]);
+    const outputText=buildExportText(after).split('Operation 2 of 2:')[1];
+    assert.match(outputText,/Lost Distance 1 \(first heel\): 3\.1250 in/);
+    assert.match(outputText,/Lost Distance 2 \(second heel\): 4\.0625 in/);
+    assert.match(outputText,/Final Lost Distance \(fully set position\): 7\.5000 in/);
+    assert.doesNotMatch(outputText,/Line Stop LI|Completion Plug LI|Hot Tap:/);
+    const switchTest=structuredClone(after);
+    chooseOperationType(switchTest,switchTest.operations[1],'Line Stop');
+    assert.equal(switchTest.operations[1].state.lsLd,undefined);
+    assert.deepEqual(resultsFor(switchTest.operations[1],'smartStop'),[]);
+    chooseOperationType(switchTest,switchTest.operations[1],'Smart Stop');
+    assert.equal(switchTest.operations[1].state.smartStopLdFinal,'7 1/2');
+    assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+    console.log('PASS '+(mobile?'iPhone-sized touch':'desktop')+' '+engine+': smart stop entry, validation, save/reload, reference link, job export and Line Stop isolation');
+    await context.close();
+  }
+}finally{await browser?.close();server.kill();}

@@ -1,0 +1,323 @@
+{
+  "files": {
+    "pre-alpha/exports.mjs": {
+      "afterSha256": "83e2ca2b35222b0b77e8b72508bd70426ea4a1d5548b504b4274cec95b671d9c",
+      "beforeSha256": "7e7e6f91e2b85f72a90e392a4899a724a50e9f0bb92ec07ded94748a7ea47f54",
+      "hunks": [
+        {
+          "offset": 0,
+          "before": "import {actualPopFor,calculatedPop,geometry,number,operationType,stepsFor,resultsFor,familyStage} from './model.mjs?v=pre-alpha26';\n",
+          "after": "import {actualPopFor,calculatedPop,geometry,number,operationType,stepsFor,resultsFor,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha26';\n"
+        },
+        {
+          "offset": 3097,
+          "before": "",
+          "after": "    if(steps.includes('smartStop')){\n      lines.push('Smart Stop head measurements (manual record; not a travel calculation or isolation verification)');\n      for(const [key,label] of SMART_STOP_INPUTS){\n        const raw=String(operation.state[key]??'').trim(), value=number(raw);\n        lines.push(label+': '+(Number.isFinite(value)?display(value):raw?'Invalid entry: '+raw:'Not entered'));\n      }\n      const warnings=operationWarnings(operation,info.machineType).filter(w=>w.kind!=='info');\n      if(warnings.length)lines.push('Smart Stop checks: '+warnings.map(w=>w.message).join(' | '));\n      continue;\n    }\n"
+        }
+      ]
+    },
+    "pre-alpha/help.mjs": {
+      "afterSha256": "183a11e70b9146006bfbd11bff065db87e40a4976ed0cbae8da701c7e71101d2",
+      "beforeSha256": "b72e1634c3756ec26f1cc85664c33493346a63fddbc3bbf7c0b552e0f6946622",
+      "hunks": [
+        {
+          "offset": 6700,
+          "before": "",
+          "after": "  smartStopLd1:'Manually recorded lost distance for the first heel, in inches. Not used to calculate travel.',\n  smartStopLd2:'Manually recorded lost distance for the second heel, in inches. Not used to calculate travel.',\n  smartStopLdFinal:'Manually recorded lost distance for the fully set position, in inches. Not the sum of the other readings and not proof of isolation.',\n"
+        }
+      ]
+    },
+    "pre-alpha/index.html": {
+      "afterSha256": "74635724b5769614332bfbc73dce4346cdd5579c74322caba5864b731b1e18f8",
+      "beforeSha256": "4d127906979ef02f38db052424038b5348a6a35abf5ad361ffdffc4adfd92601",
+      "hunks": [
+        {
+          "offset": 10347,
+          "before": "  <dialog id=\"add-dialog\"><div class=\"dialog-heading\"><h2>Add an operation</h2><button data-close=\"add-dialog\" aria-label=\"Close add operation\">&times;</button></div><p>Each operation keeps its own measurements.</p><div class=\"add-options\"><button data-add-type=\"Hot Tap\">1. Hot Tap <span>Hot tap only</span></button><button data-add-type=\"Line Stop\">2. Line Stop <span>Hot tap, line stop, then completion plug</span></button><button data-add-type=\"Tap &amp; Complete\">3. Tap &amp; Complete <span>Hot tap, then completion plug</span></button><button data-add-type=\"HTP\">4. HTP <span>Exact HTP chart and TCO</span></button><button data-add-type=\"Hi-Stop\">5. Hi-Stop <span>Distinct LI, TCO, PSD and Plug Set</span></button></div></dialog>\n",
+          "after": "  <dialog id=\"add-dialog\"><div class=\"dialog-heading\"><h2>Add an operation</h2><button data-close=\"add-dialog\" aria-label=\"Close add operation\">&times;</button></div><p>Each operation keeps its own measurements.</p><div class=\"add-options\"><button data-add-type=\"Hot Tap\">1. Hot Tap <span>Hot tap only</span></button><button data-add-type=\"Line Stop\">2. Line Stop <span>Hot tap, line stop, then completion plug</span></button><button data-add-type=\"Tap &amp; Complete\">3. Tap &amp; Complete <span>Hot tap, then completion plug</span></button><button data-add-type=\"HTP\">4. HTP <span>Exact HTP chart and TCO</span></button><button data-add-type=\"Hi-Stop\">5. Hi-Stop <span>Distinct LI, TCO, PSD and Plug Set</span></button><button data-add-type=\"Smart Stop\">6. Smart Stop <span>Record three head lost distances</span></button></div></dialog>\n"
+        }
+      ]
+    },
+    "pre-alpha/model.mjs": {
+      "afterSha256": "7455e0f65bc4feba44acb980f17fe0b19d4bfcf1df5702e291da7ee86deac5a1",
+      "beforeSha256": "580d83fa5779e533d5f48cccccb3bbb5770d080d44c4d91d162ffa1132397668",
+      "hunks": [
+        {
+          "offset": 279,
+          "before": "export const OPERATION_CHOICES = ['Hot Tap','Line Stop','Tap & Complete','HTP','Hi-Stop'];\n",
+          "after": "export const OPERATION_CHOICES = ['Hot Tap','Line Stop','Tap & Complete','HTP','Hi-Stop','Smart Stop'];\nexport const SMART_STOP_INPUTS=Object.freeze([\n  Object.freeze(['smartStopLd1','Lost Distance 1 (first heel)']),\n  Object.freeze(['smartStopLd2','Lost Distance 2 (second heel)']),\n  Object.freeze(['smartStopLdFinal','Final Lost Distance (fully set position)'])\n]);\n"
+        },
+        {
+          "offset": 3305,
+          "before": "",
+          "after": "  if (/^smart[ -]?stop$/i.test(type)) return 'Smart Stop';\n"
+        },
+        {
+          "offset": 3846,
+          "before": "  const autoName=/^(Hot Tap|Line Stop|Tap & Complete|Completion Plug|HTP|Hi-Stop) \\d+$/.test(operation.label || '');\n",
+          "after": "  const autoName=/^(Hot Tap|Line Stop|Tap & Complete|Completion Plug|HTP|Hi-Stop|Smart Stop) \\d+$/.test(operation.label || '');\n"
+        },
+        {
+          "offset": 10083,
+          "before": "",
+          "after": "  if(type==='Smart Stop')return ['setup','smartStop','review'];\n"
+        },
+        {
+          "offset": 12424,
+          "before": "  if(stepsFor(operation).includes('saved'))return [];\n",
+          "after": "  if(operationType(operation)==='Smart Stop'||stepsFor(operation).includes('saved'))return [];\n"
+        }
+      ]
+    },
+    "pre-alpha/review.mjs": {
+      "afterSha256": "de243204f301f1a3bcb398504cc050df39aa3dc5d7f84f6a009fbbed14abbb88",
+      "beforeSha256": "a03e90b74a0474098fe4f4cadd105a53f5eedcd57ad861a2046f92177773de00",
+      "hunks": [
+        {
+          "offset": 48,
+          "before": "import {actualPopFor,calculatedPop,geometry,pipeOD,number,stepsFor,resultsFor,hotTapWarnings,pipeSourceWarning,hotTapLostDistance,familyStage} from './model.mjs?v=pre-alpha26';\n",
+          "after": "import {actualPopFor,calculatedPop,geometry,pipeOD,number,stepsFor,resultsFor,hotTapWarnings,pipeSourceWarning,hotTapLostDistance,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha26';\n"
+        },
+        {
+          "offset": 355,
+          "before": "export const STAGE_TITLES={pipe:'Pipe & cutter',tap:'Hot Tap',stop:'Line Stop',plug:'Completion Plug',htp:'HTP',hiStop:'Hi-Stop',saved:'Saved measurements',eta:'Cutting time (ETA)'};\n",
+          "after": "export const STAGE_TITLES={pipe:'Pipe & cutter',tap:'Hot Tap',stop:'Line Stop',smartStop:'Smart Stop',plug:'Completion Plug',htp:'HTP',hiStop:'Hi-Stop',saved:'Saved measurements',eta:'Cutting time (ETA)'};\n"
+        },
+        {
+          "offset": 1000,
+          "before": "  plug:[['cpStart','Start'],['cpJbf','Jack bolt flange (JBF)'],['cpLd','Lost distance (LD)'],['cpPt','Plug thickness (PT)']],htp:HTP_INPUTS,hiStop:HISTOP_INPUTS\n",
+          "after": "  plug:[['cpStart','Start'],['cpJbf','Jack bolt flange (JBF)'],['cpLd','Lost distance (LD)'],['cpPt','Plug thickness (PT)']],htp:HTP_INPUTS,hiStop:HISTOP_INPUTS,smartStop:SMART_STOP_INPUTS\n"
+        },
+        {
+          "offset": 2309,
+          "before": "",
+          "after": "    return warnings;\n  }\n  if(steps.includes('smartStop')) {\n    for (const [key,label] of SMART_STOP_INPUTS) {\n      if(!has(state[key]))add('smartStop','missing-'+key,label+' has not been entered.','missing');\n      else if(!finite(state[key]))add('smartStop','invalid-'+key,label+' must be a valid number or fraction.');\n    }\n    add('smartStop','manual-record-only','Manual record only. No travel calculation or isolation verification.','info');\n"
+        },
+        {
+          "offset": 10578,
+          "before": "    return {stage,title:STAGE_TITLES[stage],mode:stage==='tap'&&actualPopFor(operation)!==null?'Applied actual POP':override?'Manual override':'Calculated from setup',\n",
+          "after": "    return {stage,title:STAGE_TITLES[stage],mode:stage==='smartStop'?'Manually recorded':stage==='tap'&&actualPopFor(operation)!==null?'Applied actual POP':override?'Manual override':'Calculated from setup',\n"
+        }
+      ]
+    },
+    "pre-alpha/service-worker.js": {
+      "afterSha256": "242330a6582cba6ed3e4c218b73db8280695e9ab3dc291eb9a5faf642ca34d38",
+      "beforeSha256": "1bd783eecf0c4d5d4fccdd11991a9cea003bbe75e5460bd0515d4f4ae1872052",
+      "hunks": [
+        {
+          "offset": 66,
+          "before": "const CACHE = PREFIX + BUILD + '-pinned-nav1';\n",
+          "after": "const CACHE = PREFIX + BUILD + '-smart-stop1';\n"
+        }
+      ]
+    },
+    "pre-alpha/workspace.mjs": {
+      "afterSha256": "907803260fc28a7f7a6742b55500f55e954130e503614736499378a8487a97f1",
+      "beforeSha256": "2b88bf301f7f03ca02aad8e33c8b29d86b67d3da9321cb62236d0c0414c7a6d7",
+      "hunks": [
+        {
+          "offset": 1092,
+          "before": "import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';\n",
+          "after": "import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,SMART_STOP_INPUTS,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';\n"
+        },
+        {
+          "offset": 2730,
+          "before": "",
+          "after": "  smartStop:['Smart Stop','Record the three head lost distances in inches.'],\n"
+        },
+        {
+          "offset": 4824,
+          "before": "",
+          "after": "  smartStop:SMART_STOP_INPUTS.map(([key,label])=>[key,label+' (in)','text']),\n"
+        },
+        {
+          "offset": 26670,
+          "before": "      '<details class=\"review-inputs\"><summary>'+(section.override?'Retained setup measurements (not used for lower in)':'Setup measurements')+'</summary>'+reviewInputMarkup(section.inputs)+'</details>'+\n",
+          "after": "      '<details class=\"review-inputs\"'+(section.stage==='smartStop'?' open':'')+'><summary>'+(section.override?'Retained setup measurements (not used for lower in)':'Setup measurements')+'</summary>'+reviewInputMarkup(section.inputs)+'</details>'+\n"
+        },
+        {
+          "offset": 31915,
+          "before": "",
+          "after": "  } else if(stage==='smartStop') {\n    $('results').innerHTML='<p class=\"result-hint\">Manual record only. Final is the fully set position, not a sum. TapCalc does not calculate travel or verify isolation.</p><p class=\"result-hint\">Diagram reference: TEAM SmartStop Training, PDF page 75.</p><button type=\"button\" data-smartstop-reference>Open SmartStop reference</button>';\n"
+        },
+        {
+          "offset": 32320,
+          "before": "    const path=familyStage(op)==='htp'?'Exact HTP chart and distinct HTP measurements.':familyStage(op)==='hiStop'?'Pipe setup, then distinct Hi-Stop measurements.':operationType(op)==='Line Stop'?'Hot tap, line stop, then completion plug.':operationType(op)==='Tap & Complete'?'Hot tap, then completion plug.':operationType(op)==='Hot Tap'?'Hot tap only.':'Saved '+operationType(op)+' operation.';\n",
+          "after": "    const path=familyStage(op)==='htp'?'Exact HTP chart and distinct HTP measurements.':familyStage(op)==='hiStop'?'Pipe setup, then distinct Hi-Stop measurements.':operationType(op)==='Line Stop'?'Hot tap, line stop, then completion plug.':operationType(op)==='Tap & Complete'?'Hot tap, then completion plug.':operationType(op)==='Smart Stop'?'Three manual head lost distances; no travel calculation.':operationType(op)==='Hot Tap'?'Hot tap only.':'Saved '+operationType(op)+' operation.';\n"
+        },
+        {
+          "offset": 39155,
+          "before": "",
+          "after": "  if(button.dataset.smartstopReference!==undefined){\n    const select=$('reference-category');\n    if(select&&select.value!=='smartstop'){select.value='smartstop';select.dispatchEvent(new Event('change',{bubbles:true}));}\n    page('references');return;\n  }\n"
+        }
+      ]
+    },
+    "tests/mobile-nav-pop-scope.mjs": {
+      "afterSha256": "ca9ae54a4fc875ca11ee018eaf9301793faa52bdf45d8dee22ad0fe20d18e046",
+      "beforeSha256": "9f4efa9c4289553fcfd213d5b01a92e6b34a910b73626116e565e93e68522147",
+      "hunks": [
+        {
+          "offset": 0,
+          "before": "",
+          "after": "import {restoreSmartStop,smartStopPaths} from './smart-stop-scope.mjs';\n"
+        },
+        {
+          "offset": 444,
+          "before": "export const mobileNavPopPaths=[...Object.keys(plan.files),'tests/mobile-nav-pop-scope.mjs','tests/mobile-nav-pop-scope.json'];\n",
+          "after": "export const mobileNavPopPaths=[...Object.keys(plan.files),...smartStopPaths,'tests/mobile-nav-pop-scope.mjs','tests/mobile-nav-pop-scope.json'];\n"
+        },
+        {
+          "offset": 640,
+          "before": "",
+          "after": "  source=restoreSmartStop(path,source);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-actual-pop-ui.mjs": {
+      "afterSha256": "940d8398a47197b0db3b132730090b54e437b12d37590f12dd21fc2608602740",
+      "beforeSha256": "8982a2b6ff4c3b6d4a2ff3964fadf133c33be6d9fae3109b79b61fb8d1d7d2bf",
+      "hunks": [
+        {
+          "offset": 5548,
+          "before": " await page.waitForFunction(async()=>{const cache=await caches.open('tapcalc-pre-alpha-pre-alpha26-pinned-nav1');return (await Promise.all(['index.html','workspace.mjs?v=pre-alpha26','model.mjs?v=pre-alpha26','workspace.css?v=pre-alpha26'].map(file=>cache.match(new URL(file,location.href).href)))).every(Boolean);},null,{timeout:30000});\n",
+          "after": " await page.waitForFunction(async()=>{const cache=await caches.open('tapcalc-pre-alpha-pre-alpha26-smart-stop1');return (await Promise.all(['index.html','workspace.mjs?v=pre-alpha26','model.mjs?v=pre-alpha26','workspace.css?v=pre-alpha26'].map(file=>cache.match(new URL(file,location.href).href)))).every(Boolean);},null,{timeout:30000});\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-next-model.mjs": {
+      "afterSha256": "8c7028a1e61170d16f7d7dbe4cf32c582ca5d1acefab42924ba0cd83bac97f96",
+      "beforeSha256": "abcff53152565a4a6132aefa3fddced5ef7606cae7f38ee3fbbf6be2f3e3719b",
+      "hunks": [
+        {
+          "offset": 401,
+          "before": "import {normalizeJob,migratePipeSource,pipeSourceWarning,resultsFor,BUILD} from '../pre-alpha/model.mjs';\n",
+          "after": "import {normalizeJob,migratePipeSource,pipeSourceWarning,resultsFor,BUILD,SMART_STOP_INPUTS} from '../pre-alpha/model.mjs';\n"
+        },
+        {
+          "offset": 6084,
+          "before": "const fields=constant(read('pre-alpha/workspace.mjs'),'fields',{HTP_INPUTS,HISTOP_INPUTS});\n",
+          "after": "const fields=constant(read('pre-alpha/workspace.mjs'),'fields',{HTP_INPUTS,HISTOP_INPUTS,SMART_STOP_INPUTS});\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-original-figures-ui.mjs": {
+      "afterSha256": "b2187954bccf28385de36e34959d337a7b061ef2eeb58c56d6651c7062cd06a8",
+      "beforeSha256": "e6af204e6d9c5259ffbe7865fe046685d2bd8195b44129ba4ffae5b369a2e4a8",
+      "hunks": [
+        {
+          "offset": 14867,
+          "before": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n",
+          "after": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-release-identity.mjs": {
+      "afterSha256": "d0c68e977d6210136e5d33982e4fa55c47c0c1e8d847a617f4cb165ce5f2c0e7",
+      "beforeSha256": "769b96fe8dc58880737222e1f3b9bd7a0ae25dbcccf8f5981a0f9841d0faf12c",
+      "hunks": [
+        {
+          "offset": 1248,
+          "before": "assert.equal(worker.identity.CACHE,'tapcalc-pre-alpha-'+BUILD+'-pinned-nav1');\n",
+          "after": "assert.equal(worker.identity.CACHE,'tapcalc-pre-alpha-'+BUILD+'-smart-stop1');\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-smart-stop-ui.mjs": {
+      "afterSha256": "3d877e8b09ac6570e5904d942ab8faa69fef9a0a25a022159a12c6815ffca3df",
+      "added": true
+    },
+    "tests/pre-alpha-ui.mjs": {
+      "afterSha256": "478b312b39b53f3c5e72a67764b773a367175b87a6aec644bef049a3afb5a47b",
+      "beforeSha256": "bd9dddbb3a5ddf546d94519a7758f4562aaf9672db0263e338b409f22277e0fa",
+      "hunks": [
+        {
+          "offset": 4577,
+          "before": "    assert.equal(await page.locator('[data-field=\"operationType\"] option').count(),5);\n    assert.deepEqual(await page.locator('[data-field=\"operationType\"] option').evaluateAll(nodes=>nodes.map(node=>node.value)),['Hot Tap','Line Stop','Tap & Complete','HTP','Hi-Stop']);\n",
+          "after": "    assert.equal(await page.locator('[data-field=\"operationType\"] option').count(),6);\n    assert.deepEqual(await page.locator('[data-field=\"operationType\"] option').evaluateAll(nodes=>nodes.map(node=>node.value)),['Hot Tap','Line Stop','Tap & Complete','HTP','Hi-Stop','Smart Stop']);\n"
+        }
+      ]
+    },
+    "tests/pre-alpha-worker-upgrade-ui.mjs": {
+      "afterSha256": "0b8b581b2ced5d42ddd3471b5a8d72637cee801dc323f5e72d50dfe0abcdcc20",
+      "beforeSha256": "e9b0a8c3c9e0fee5cd8fbb15df2664f19769af500ca6d70944c62638a9e2ddcc",
+      "hunks": [
+        {
+          "offset": 1289,
+          "before": "  {commit:'b0fc8d2555a24d53fead7d9213adcd34f0f55675',build:'pre-alpha26',transactional:true,currentLive:true}\n",
+          "after": "  {commit:'b0fc8d2555a24d53fead7d9213adcd34f0f55675',build:'pre-alpha26',transactional:true,cacheRevision:'pivot-setup2',hasRename:false},\n  {commit:'9de16d5de0cf78092086ae668d425ab6d0589c24',build:'pre-alpha26',transactional:true,cacheRevision:'pinned-nav1',hasRename:true}\n"
+        },
+        {
+          "offset": 8654,
+          "before": "      if(baselineCase.currentLive){\n",
+          "after": "      if(baselineCase.cacheRevision){\n"
+        },
+        {
+          "offset": 8846,
+          "before": "        const generation=phase==='old'?'pivot-setup2':'pinned-nav1';\n        const other=phase==='old'?'pinned-nav1':'pivot-setup2';\n",
+          "after": "        const generation=phase==='old'?baselineCase.cacheRevision:'smart-stop1';\n        const other=phase==='old'?'smart-stop1':baselineCase.cacheRevision;\n"
+        },
+        {
+          "offset": 9492,
+          "before": "          return keys.includes(prefix+generation)&&!keys.includes(prefix+other);\n",
+          "after": "          // The old controller uses the same URL, so wait for both old\n          // caches to be retired before treating candidate activation as done.\n          return keys.includes(prefix+generation)&&!keys.includes(prefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13'));\n"
+        },
+        {
+          "offset": 13322,
+          "before": "      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');\n",
+          "after": "      assert.equal(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length,BUILD),0,'Installing17 does not prefetch original figures');\n"
+        },
+        {
+          "offset": 14259,
+          "before": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n",
+          "after": "      await page.waitForFunction(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).keys()).filter(r=>r.url.includes('/measurement-figures/')).length===5,BUILD);\n"
+        },
+        {
+          "offset": 14753,
+          "before": "      if(baselineCase.currentLive){\n        assert.equal(await page.locator('[data-action=\"rename\"]').count(),0);\n        assert.ok((await page.evaluate(()=>caches.keys())).includes('tapcalc-pre-alpha-pre-alpha26-pivot-setup2'));\n",
+          "after": "      if(baselineCase.cacheRevision){\n        assert.equal(await page.getByRole('button',{name:'Rename',exact:true}).isVisible(),baselineCase.hasRename);\n        assert.equal(await page.locator('[data-add-type=\"Smart Stop\"]').count(),0);\n        assert.ok((await page.evaluate(()=>caches.keys())).includes('tapcalc-pre-alpha-pre-alpha26-'+baselineCase.cacheRevision));\n"
+        },
+        {
+          "offset": 16158,
+          "before": "      if(baselineCase.currentLive){\n        await page.waitForFunction(async()=>!(await caches.keys()).includes('tapcalc-pre-alpha-pre-alpha26-pivot-setup2'));\n",
+          "after": "      if(baselineCase.cacheRevision){\n        await page.waitForFunction(async revision=>!(await caches.keys()).includes('tapcalc-pre-alpha-pre-alpha26-'+revision),baselineCase.cacheRevision);\n        assert.equal(await page.locator('[data-add-type=\"Smart Stop\"]').count(),1);\n"
+        },
+        {
+          "offset": 17146,
+          "before": "      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-pinned-nav1'));\n",
+          "after": "      assert.ok(cacheKeys.includes('tapcalc-pre-alpha-'+BUILD+'-smart-stop1'));\n"
+        },
+        {
+          "offset": 17466,
+          "before": "        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).match(new URL('./'+asset+'?v='+build,location.href).href),\n",
+          "after": "        !!await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).match(new URL('./'+asset+'?v='+build,location.href).href),\n"
+        },
+        {
+          "offset": 17926,
+          "before": "      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-pinned-nav1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');\n",
+          "after": "      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).keys()).some(request=>request.url.includes('/workspace-store.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).keys()).some(request=>request.url.includes('/workspace-database.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>(await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).keys()).some(request=>request.url.includes('/measurement-help.mjs?v='+build)),BUILD));\n      assert.ok(await page.evaluate(async build=>!!await (await caches.open('tapcalc-pre-alpha-'+build+'-smart-stop1')).match(location.href,{ignoreSearch:true}),BUILD),'Navigation is cached before disconnecting');\n"
+        },
+        {
+          "offset": 19002,
+          "before": "      if(baselineCase.currentLive){\n",
+          "after": "      if(baselineCase.cacheRevision){\n"
+        },
+        {
+          "offset": 23214,
+          "before": "      if(baselineCase.currentLive)assert.equal(await page.locator('#operations [aria-current] strong').textContent(),'East Side','Offline name survives an offline browser restart');\n",
+          "after": "      if(baselineCase.cacheRevision)assert.equal(await page.locator('#operations [aria-current] strong').textContent(),'East Side','Offline name survives an offline browser restart');\n"
+        }
+      ]
+    },
+    "tests/release-check.mjs": {
+      "afterSha256": "bc78e3735b6e3220c85156eed2bced7c9761465306a6927dafff9d319491d78f",
+      "beforeSha256": "31f7e577f4736a928b7bbf58822077039cbb9e6e084bc70f891a6f7d8e17ac41",
+      "hunks": [
+        {
+          "offset": 2481,
+          "before": "",
+          "after": "    checks.push(['pre-alpha-smart-stop-ui.mjs', { TAPCALC_BROWSER: browser }]);\n"
+        }
+      ]
+    }
+  }
+}

@@ -42,6 +42,9 @@ for(const key of ['HTP','RCD','PSD','P&ID','ISO','PCCP','HTS','ASME','ANSI','IP'
   TERMS[key]??={full:key+' (source identifier)',meaning:'The full expansion is not verified in the supplied glossary for this context. Keep the source designation and check the original equipment document; do not infer a different meaning.'};
 }
 export const FIELD_HELP={
+  smartStopLd1:'Manually recorded lost distance for the first heel, in inches. Not used to calculate travel.',
+  smartStopLd2:'Manually recorded lost distance for the second heel, in inches. Not used to calculate travel.',
+  smartStopLdFinal:'Manually recorded lost distance for the fully set position, in inches. Not the sum of the other readings and not proof of isolation.',
   operationType:'Choose the sequence for this operation. Line Stop includes Hot Tap and Completion Plug. Tap & Complete includes Hot Tap and Completion Plug without Line Stop.',
   machineType:'The saved job machine. ETA uses a separately identified supported RPM profile; an unknown machine is not silently treated as a 360.',
   bcoPipeMaterial:'Choose the material for the existing dimension tables. Unlisted dimensions require actual measurements.',

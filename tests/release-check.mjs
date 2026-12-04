@@ -54,6 +54,7 @@ if (!args.includes('--unit-only')) {
     checks.push(['pre-alpha-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-mobile-nav-pop-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-operation-rename-ui.mjs', { TAPCALC_BROWSER: browser }]);
+    checks.push(['pre-alpha-smart-stop-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-folding-dimensions-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-reference-cards-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-presentation-ui.mjs', { TAPCALC_BROWSER: browser }]);

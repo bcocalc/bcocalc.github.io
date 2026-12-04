@@ -1,13 +1,13 @@
 import {etaFor} from './eta.mjs?v=pre-alpha26';
-import {actualPopFor,calculatedPop,geometry,pipeOD,number,stepsFor,resultsFor,hotTapWarnings,pipeSourceWarning,hotTapLostDistance,familyStage} from './model.mjs?v=pre-alpha26';
+import {actualPopFor,calculatedPop,geometry,pipeOD,number,stepsFor,resultsFor,hotTapWarnings,pipeSourceWarning,hotTapLostDistance,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha26';
 import {HTP_INPUTS,HISTOP_INPUTS,familyWarnings,hiStopPipeOD,htpChartRow} from './families.mjs?v=pre-alpha26';
 
-export const STAGE_TITLES={pipe:'Pipe & cutter',tap:'Hot Tap',stop:'Line Stop',plug:'Completion Plug',htp:'HTP',hiStop:'Hi-Stop',saved:'Saved measurements',eta:'Cutting time (ETA)'};
+export const STAGE_TITLES={pipe:'Pipe & cutter',tap:'Hot Tap',stop:'Line Stop',smartStop:'Smart Stop',plug:'Completion Plug',htp:'HTP',hiStop:'Hi-Stop',saved:'Saved measurements',eta:'Cutting time (ETA)'};
 const INPUTS={
   pipe:[['preAlphaPipeOD','Actual pipe O.D.'],['bcoPipeID','Pipe I.D.'],['bcoCutterOD','Cutter O.D.'],['bcoCutterID','Cutter I.D.']],
   tap:[['md','Measured distance (MD)'],['ld','Lost distance (LD)'],['ptc','Pilot to cutter (PTC)'],['start','Rod start'],['mt','Machine travel']],
   stop:[['lsMd','Measured distance (MD)'],['lsLd','Lost distance (LD)'],['lsTravel','Line stop travel'],['lsMachineTravel','Machine travel']],
-  plug:[['cpStart','Start'],['cpJbf','Jack bolt flange (JBF)'],['cpLd','Lost distance (LD)'],['cpPt','Plug thickness (PT)']],htp:HTP_INPUTS,hiStop:HISTOP_INPUTS
+  plug:[['cpStart','Start'],['cpJbf','Jack bolt flange (JBF)'],['cpLd','Lost distance (LD)'],['cpPt','Plug thickness (PT)']],htp:HTP_INPUTS,hiStop:HISTOP_INPUTS,smartStop:SMART_STOP_INPUTS
 };
 const has=value=>String(value ?? '').trim()!=='';
 const manual=(state,stage)=>[true,'true'].includes(state[stage==='stop'?'lsLiManualToggle':'cpLiManualToggle']);
@@ -25,6 +25,14 @@ export function operationWarnings(operation,machineName='') {
   const add=(stage,code,message,kind='warning')=>warnings.push({stage,code,message,kind});
   if(steps.includes('saved')) {
     add('saved','unsupported','Equipment-specific calculations are not connected in this workspace. Saved values are for review only.');
+    return warnings;
+  }
+  if(steps.includes('smartStop')) {
+    for (const [key,label] of SMART_STOP_INPUTS) {
+      if(!has(state[key]))add('smartStop','missing-'+key,label+' has not been entered.','missing');
+      else if(!finite(state[key]))add('smartStop','invalid-'+key,label+' must be a valid number or fraction.');
+    }
+    add('smartStop','manual-record-only','Manual record only. No travel calculation or isolation verification.','info');
     return warnings;
   }
   const g=geometry(state);
@@ -105,7 +113,7 @@ export function reviewSections(operation) {
     if(stage==='stop'&&operation.retiredLineStopOD)retained.push({key:'previous-pipe-od',label:'Archived Line Stop O.D. (not used)',value:operation.retiredLineStopOD.value});
     if(stage==='hiStop'&&has(state.hsPod))retained.push({key:'hsPod',label:'Saved Hi-Stop POD (not used)',value:state.hsPod});
     if(stage==='tap'&&actualPopFor(operation)!==null){inputs.push({key:'applied-actual-pop',label:'Applied actual POP',value:actualPopFor(operation),note:'Used for downstream Hot Tap calculations until reset'},{key:'calculated-pop',label:'Calculated POP',value:calculatedPop(operation),note:'Retained setup calculation'});}
-    return {stage,title:STAGE_TITLES[stage],mode:stage==='tap'&&actualPopFor(operation)!==null?'Applied actual POP':override?'Manual override':'Calculated from setup',
+    return {stage,title:STAGE_TITLES[stage],mode:stage==='smartStop'?'Manually recorded':stage==='tap'&&actualPopFor(operation)!==null?'Applied actual POP':override?'Manual override':'Calculated from setup',
       results:resultsFor(operation,stage),inputs,retained,override};
   });
 }

@@ -11,7 +11,7 @@ import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha26';
 import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha26';
 import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha26';
 import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha26';
-import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
+import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,SMART_STOP_INPUTS,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
 import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha26';
 const $ = id => document.getElementById(id);
 installMeasurementFigures(document);
@@ -26,6 +26,7 @@ const stages = {
   plug:['Completion plug','Enter the plug measurements when you are ready.'],
   htp:['HTP','Use the exact HTP host-size chart row and its own measurements. Equipment applicability is not verified.'],
   hiStop:['Hi-Stop','Use the distinct Hi-Stop training formulas. POD comes from actual O.D. in Pipe & cutter; equipment applicability is not verified.'],
+  smartStop:['Smart Stop','Record the three head lost distances in inches.'],
   saved:['Saved measurements','This equipment-specific setup is available for review.'],
   review:['Review','Active results and checks for this operation. Open a stage to review its setup.']
 };
@@ -37,6 +38,7 @@ const fields = {
   plug:[['cpStart','Start','text'],['cpJbf','Jack bolt to flange (JBF)','text'],['cpLd','Lost distance (LD)','text'],['cpPt','Plug thickness (PT)','text'],['cpLiManualToggle','Lower-in mode','toggle'],['cpLiManual','Manual lower in','text']],
   htp:[['htpPipeSize','HTP host nominal pipe size','htp-size'],...HTP_INPUTS.slice(0,2).map(([key,label])=>[key,label,'text']),['htpLdSign','HTP LD direction','sign'],['htpPtc','HTP pilot to cutter (PTC)','text'],['htpMachine','HTP RPM chart profile','htp-machine','Separate from the job machine; legacy default 360 if not entered']],
   hiStop:[...HISTOP_INPUTS.slice(0,2).map(([key,label])=>[key,label,'text']),['hsLdSign','Hi-Stop LD direction','sign'],...HISTOP_INPUTS.slice(2).map(([key,label])=>[key,label,'text'])],
+  smartStop:SMART_STOP_INPUTS.map(([key,label])=>[key,label+' (in)','text']),
   review:[],saved:[]
 };
 const details = [['jobDescription','Job name'],['jobClient','Customer'],['jobLocation','Location'],['jobNumber','Job number'],['jobDate','Date','date'],['jobTechnician','Technician'],['machineType','Machine','machine'],['jobNotes','Notes','textarea']];
@@ -305,7 +307,7 @@ function operationReviewMarkup(op) {
   const sections=reviewSections(op).map(section=>{
     const results=section.stage==='pipe'&&stepsFor(op).includes('tap')?etaResultPanel(op,active.sharedState.machineType,{secondary:section.results.slice(1)}):'<dl class="review-results">'+section.results.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+inchMarkup(value,'--')+(Number.isFinite(value)?'':' <small>'+(label==='Travel margin'?'Not checked':'Not calculated')+'</small>')+'</dd></div>').join('')+'</dl>';
     return '<section class="review-stage" data-help-context="'+section.stage+'" data-review-stage="'+section.stage+'"><header><div><h3>'+escape(section.title)+'</h3><p class="review-mode value-origin" data-result-origin>'+escape(section.mode+(section.override?'':' - not field verified'))+'</p></div><button data-review-edit="'+section.stage+'" aria-label="Edit '+escape(section.title)+' measurements">Edit</button></header>'+results+worksheetMarkup(op,section.stage,origins)+
-      '<details class="review-inputs"><summary>'+(section.override?'Retained setup measurements (not used for lower in)':'Setup measurements')+'</summary>'+reviewInputMarkup(section.inputs)+'</details>'+
+      '<details class="review-inputs"'+(section.stage==='smartStop'?' open':'')+'><summary>'+(section.override?'Retained setup measurements (not used for lower in)':'Setup measurements')+'</summary>'+reviewInputMarkup(section.inputs)+'</details>'+
       (section.retained.length?'<details class="review-inactive"><summary>Inactive saved inputs (not used)</summary>'+reviewInputMarkup(section.retained)+'</details>':'')+(section.stage==='tap'?'<p class="result-hint">MCO is a cutout distance; Rod MCO is the rod reading at maximum cut out (Pilot on pipe + MCO).</p>'+historicalMcoMarkup(active,op)+historicalRodMcoMarkup(active,op):'')+familyContextMarkup(op,section.stage)+(section.stage==='htp'?etaSummary(op,active.sharedState.machineType):'')+'</section>';
   }).join('');
   return '<p class="review-scope">Current operation: <strong>'+escape(op.label)+'</strong>. Other operations keep their own measurements.</p>'+checklist+sections;
@@ -338,8 +340,10 @@ function renderResults() {
     if(stage==='htp'||stage==='hiStop')$('results').insertAdjacentHTML('beforeend',familyContextMarkup(op,stage)+worksheetMarkup(op,stage,origins));
 
     if(stage==='stop'&&!op.workflowType&&op.state.lineStopVariant&&op.state.lineStopVariant!=='standard')$('results').innerHTML='<p class="result-hint">This operation uses '+escape(op.state.lineStopVariant)+'. Review its saved inputs below; equipment-specific calculations are not available in this workspace.</p>'+reviewMarkup(op.state);
+  } else if(stage==='smartStop') {
+    $('results').innerHTML='<p class="result-hint">Manual record only. Final is the fully set position, not a sum. TapCalc does not calculate travel or verify isolation.</p><p class="result-hint">Diagram reference: TEAM SmartStop Training, PDF page 75.</p><button type="button" data-smartstop-reference>Open SmartStop reference</button>';
   } else if(stage==='setup') {
-    const path=familyStage(op)==='htp'?'Exact HTP chart and distinct HTP measurements.':familyStage(op)==='hiStop'?'Pipe setup, then distinct Hi-Stop measurements.':operationType(op)==='Line Stop'?'Hot tap, line stop, then completion plug.':operationType(op)==='Tap & Complete'?'Hot tap, then completion plug.':operationType(op)==='Hot Tap'?'Hot tap only.':'Saved '+operationType(op)+' operation.';
+    const path=familyStage(op)==='htp'?'Exact HTP chart and distinct HTP measurements.':familyStage(op)==='hiStop'?'Pipe setup, then distinct Hi-Stop measurements.':operationType(op)==='Line Stop'?'Hot tap, line stop, then completion plug.':operationType(op)==='Tap & Complete'?'Hot tap, then completion plug.':operationType(op)==='Smart Stop'?'Three manual head lost distances; no travel calculation.':operationType(op)==='Hot Tap'?'Hot tap only.':'Saved '+operationType(op)+' operation.';
     $('results').innerHTML='<p class="result-hint">'+escape(path)+' '+active.operations.length+' operation'+(active.operations.length===1?'':'s')+' in this job.</p>';
   } else {
     $('results').innerHTML=stage==='review'?operationReviewMarkup(op):reviewMarkup(op.state);
@@ -415,6 +419,11 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.actualPopApply!==undefined){if(applyActualPop(operation())){persist();renderResults();}return;}
   if(button.dataset.actualPopReset!==undefined){if(resetActualPop(operation())){persist();renderResults();}return;}
+  if(button.dataset.smartstopReference!==undefined){
+    const select=$('reference-category');
+    if(select&&select.value!=='smartstop'){select.value='smartstop';select.dispatchEvent(new Event('change',{bubbles:true}));}
+    page('references');return;
+  }
   if(button.dataset.page)page(button.dataset.page);
   if(button.dataset.action==='resume'){
     if(active)page('workspace');else if(jobs[0])openJob(jobs[0]);

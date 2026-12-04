@@ -1,11 +1,13 @@
+import {restoreSmartStop,smartStopPaths} from './smart-stop-scope.mjs';
 // Reverse only the exact rename release before checking the older pinned sources.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const plan=JSON.parse(readFileSync(new URL('./mobile-nav-pop-scope.json',import.meta.url),'utf8'));
 const hash=source=>createHash('sha256').update(source).digest('hex');
-export const mobileNavPopPaths=[...Object.keys(plan.files),'tests/mobile-nav-pop-scope.mjs','tests/mobile-nav-pop-scope.json'];
+export const mobileNavPopPaths=[...Object.keys(plan.files),...smartStopPaths,'tests/mobile-nav-pop-scope.mjs','tests/mobile-nav-pop-scope.json'];
 export function restoreMobileNavPop(path,source){
+  source=restoreSmartStop(path,source);
   const file=plan.files[path];if(!file)return source;
   assert.equal(hash(source),file.afterSha256,'Exact mobile nav and POP candidate: '+path);
   if(file.added)return source;

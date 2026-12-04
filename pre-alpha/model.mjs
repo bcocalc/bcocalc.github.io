@@ -3,7 +3,12 @@ import {familyFor,familyResults} from './families.mjs?v=pre-alpha26';
 export const BUILD = 'pre-alpha26';
 export const STORAGE_KEY = 'tapcalcPreAlpha01Workspace';
 export const THEME_KEY = 'tapcalcPreAlpha01Theme';
-export const OPERATION_CHOICES = ['Hot Tap','Line Stop','Tap & Complete','HTP','Hi-Stop'];
+export const OPERATION_CHOICES = ['Hot Tap','Line Stop','Tap & Complete','HTP','Hi-Stop','Smart Stop'];
+export const SMART_STOP_INPUTS=Object.freeze([
+  Object.freeze(['smartStopLd1','Lost Distance 1 (first heel)']),
+  Object.freeze(['smartStopLd2','Lost Distance 2 (second heel)']),
+  Object.freeze(['smartStopLdFinal','Final Lost Distance (fully set position)'])
+]);
 // Same machine catalog used in the established dev job setup.
 export const MACHINE_OPTIONS = [
   '412','360 / 152','660 / 760','1200-M120','IP-100','IP-152','T-101',
@@ -51,6 +56,7 @@ export function operationType(operation) {
   const type = String(operation.workflowType || operation.operationType || state.operationType || operation.mode || state.activeMode || 'Hot Tap');
   if (/^tap\s*(?:&|and)?\s*complete$/i.test(type)) return 'Tap & Complete';
   if (/completion/i.test(type)) return 'Completion Plug';
+  if (/^smart[ -]?stop$/i.test(type)) return 'Smart Stop';
   if (/hi.?stop/i.test(type)) return 'Hi-Stop';
   if (/htp/i.test(type)) return 'HTP';
   if (/line.?stop/i.test(type)) {
@@ -63,7 +69,7 @@ export function operationType(operation) {
 }
 export function chooseOperationType(job, operation, type) {
   if (!OPERATION_CHOICES.includes(type)) return;
-  const autoName=/^(Hot Tap|Line Stop|Tap & Complete|Completion Plug|HTP|Hi-Stop) \d+$/.test(operation.label || '');
+  const autoName=/^(Hot Tap|Line Stop|Tap & Complete|Completion Plug|HTP|Hi-Stop|Smart Stop) \d+$/.test(operation.label || '');
   operation.workflowType=type;
   operation.operationType=type;
   operation.state.operationType=type;
@@ -179,6 +185,7 @@ export function geometry(state) {
 export const familyStage=operation=>familyFor(operation,operationType(operation));
 export function stepsFor(operation) {
   const type = operationType(operation);
+  if(type==='Smart Stop')return ['setup','smartStop','review'];
   const family=familyStage(operation);
   if(family==='htp')return ['setup','htp','review'];
   if(family==='hiStop')return ['setup','pipe','hiStop','review'];
@@ -220,7 +227,7 @@ export function resetActualPop(operation) {
   return true;
 }
 export function resultsFor(operation, stage) {
-  if(stepsFor(operation).includes('saved'))return [];
+  if(operationType(operation)==='Smart Stop'||stepsFor(operation).includes('saved'))return [];
   const s = operation.state;
   const g = geometry(s);
   const family=familyStage(operation);
