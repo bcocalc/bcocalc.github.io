@@ -324,7 +324,7 @@ export function createReferences(root,{getOperation=()=>null}={}) {
     const open = event.target.closest('[data-stackup-open]');
     if (open) {
       const url = new URL(open.dataset.stackupOpen, import.meta.url).href;
-      const worker = stackupWorkerUrl();
+      const worker = new URL('./vendor/pdf.worker.mjs' + new URL(import.meta.url).search, import.meta.url).href;
       import('../stackup-viewer.mjs').then(viewer => viewer.openStackup(open, url, worker))
         .catch(() => alert('Viewer unavailable. Check your connection and try again.'));
       return;
@@ -347,10 +347,6 @@ function stackupCards(matches,page) {
   }).join('')+(matches.length?'':'<p class="result-hint">No matching source page. Do not substitute another equipment model.</p>')+'</section>';
 }
 
-function stackupWorkerUrl() {
-  return new URL('./vendor/pdf.worker.mjs?v=pre-alpha26',import.meta.url).href;
-}
-
 async function previewStackup(trigger,previews) {
   const holder=trigger.closest('.stackup-card').querySelector('.stackup-preview');
   if(trigger.cancelPreview){trigger.cancelPreview();return;}
@@ -362,7 +358,7 @@ async function previewStackup(trigger,previews) {
   try{
     const pdfjs=await import('../pdf.mjs');if(cancelled)return;
     // Isolate the PDF.js cancellation backport from the shared live/dev worker.
-    pdfjs.GlobalWorkerOptions.workerSrc=stackupWorkerUrl();
+    pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha26',import.meta.url).href;
     loadingTask=pdfjs.getDocument({url:new URL(source.path,import.meta.url).href,isEvalSupported:false});pdf=await loadingTask.promise;if(cancelled)return;
     const page=await pdf.getPage(row.sourcePage);if(cancelled)return;
     const unit=page.getViewport({scale:1}),width=Math.max(240,holder.clientWidth||600),scale=Math.min(2,width/unit.width),viewport=page.getViewport({scale});
