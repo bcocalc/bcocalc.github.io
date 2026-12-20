@@ -537,10 +537,10 @@ function hydrateBcoInputsFromSavedData() {
 
 function applyBcoToMeasurementCard() {
   refreshBcoState();
-  const pipeOD = Number.isFinite(geometry.pipeOD) ? geometry.pipeOD.toFixed(4) : '';
-  const wall = Number.isFinite(geometry.wall) ? geometry.wall.toFixed(4) : '-';
+  const pipeOD = data ? geometry.pipeOD.toFixed(4) : '';
+  const wall = data ? geometry.wall.toFixed(4) : '-';
   if (podEl) podEl.value = pipeOD;
-  if (lsPodEl && pipeOD) lsPodEl.value = pipeOD;
+  if (lsPodEl) lsPodEl.value = pipeOD;
   const pipeId = document.getElementById('pipeId');
   const wallThk = document.getElementById('wallThk');
   const lsWallDisplay = document.getElementById('lsWallDisplay');
@@ -552,7 +552,7 @@ function applyBcoToMeasurementCard() {
   calcLineStop();
   syncBcoToEta({ force: true });
   updateEtaEstimate();
-  if (bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'BCO live update pushed into Hot Tap and Line Stop.';
+  if (bcoInlineStatusEl) bcoInlineStatusEl.textContent = data ? 'BCO live update pushed into Hot Tap and Line Stop.' : 'Enter valid BCO geometry.';
 }
 
 function geometryError(od, id, cutter) {
