@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../service-worker.js',import.meta.url),'utf8'),base='https://fixture.invalid/',version='launch-pre-alpha26-2';
+const source=readFileSync(new URL('../service-worker.js',import.meta.url),'utf8'),base='https://fixture.invalid/',version='launch-pre-alpha27-2';
 const critical=['./','./index.html','./manifest.json','./launch.js?v='+version,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];
 async function fallback(path,{missing=[],mode='navigate'}={}){
  const listeners={},entries=new Map(critical.filter(p=>!missing.includes(p)).map(p=>[new URL(p,base).href,new Response(p,{status:200})]));

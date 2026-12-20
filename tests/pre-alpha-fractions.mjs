@@ -70,6 +70,6 @@ assert.deepEqual(resultsFor(current,'tap'),results,'Formatting never rounds calc
 current.state.v3ActualPopInput='18.53125';assert.equal(applyActualPop(current),true);
 assert.equal(resultsFor(current,'tap')[0][1],18.53125);
 assert.ok(buildExportText(job).includes('Applied actual POP: 18.5313 in (≈ 18 9/16 in)'));
-for(const path of ['workspace.mjs','presentation.mjs','eta-view.mjs','reference-helpers.mjs','exports.mjs'])assert.match(readFileSync(new URL('../pre-alpha/'+path,import.meta.url),'utf8'),/measurement-format\.mjs\?v=pre-alpha26/);
+for(const path of ['workspace.mjs','presentation.mjs','eta-view.mjs','reference-helpers.mjs','exports.mjs'])assert.match(readFileSync(new URL('../pre-alpha/'+path,import.meta.url),'utf8'),/measurement-format\.mjs\?v=pre-alpha27/);
 assert.match(readFileSync(new URL('../pre-alpha/service-worker.js',import.meta.url),'utf8'),/'\.\/measurement-format\.mjs\?v='\+BUILD/);
 console.log('PASS '+cases+' fractional rounding cases plus signed ties, carry, invalid/large values, unchanged calculations and stored data, worksheets, exports, ETA, reference helpers and offline inclusion.');

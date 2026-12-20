@@ -1,6 +1,6 @@
 // Maintained rollback publication slice. Pure transformation: no storage, network or publication.
 import assert from 'node:assert/strict';
-export const ROOT_VERSION='launch-pre-alpha26-2',ROLLBACK_VERSION='rollback-'+ROOT_VERSION;
+export const ROOT_VERSION='launch-pre-alpha27-2',ROLLBACK_VERSION='rollback-'+ROOT_VERSION;
 export const ROLLBACK_FILES=['index.html','launch.js','manifest.json','measurement-card.html','service-worker.js'];
 export function controlledRollback(read){
  const result=new Map();

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
 import {MessageChannel} from 'node:worker_threads';
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'),source=read('launch.js'),APP='pre-alpha26',VERSION='launch-'+APP+'-2';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'),source=read('launch.js'),APP='pre-alpha27',VERSION='launch-'+APP+'-2';
 async function launch({path='/',standalone=false,flag=false,ready=true,fail=false,noServiceWorker=false,fresh=false,noRoot=false}={}){
  let replaced='',stopped=0,registers=0,rootRegistered=false,childRegistered=false,rootUpdates=0;const status={textContent:''},retry={disabled:false,addEventListener(){}};
  const rootWorker={scriptURL:'https://fixture.invalid/service-worker.js?v='+VERSION,state:'activated',postMessage:(message,ports)=>{if((ready||rootRegistered)&&message.type==='tapcalc-launch-version'){ports[0].postMessage({version:VERSION});ports[0].close();}}};
@@ -28,7 +28,7 @@ const held=await launch({ready:false,fail:true});assert.equal(held.replaced,'');
 assert.doesNotMatch(source,/localStorage|indexedDB|sessionStorage|\.delete\(/);
 const manifest=JSON.parse(read('manifest.json')),oldManifest=JSON.parse(execFileSync('git',['show','cdf8471:manifest.json'],{encoding:'utf8'}));
 assert.equal(manifest.start_url,'./?v='+VERSION);assert.equal(manifest.id,oldManifest.start_url);assert.equal(manifest.scope,oldManifest.scope);assert.deepEqual(manifest.icons,oldManifest.icons);
-assert.match(read('index.html'),/legacy=1/);assert.doesNotMatch(read('index.html'),/http-equiv="refresh"|<iframe/);assert.match(read('measurement-card.html'),/launch\.js\?v=launch-pre-alpha26-2/);
+assert.match(read('index.html'),/legacy=1/);assert.doesNotMatch(read('index.html'),/http-equiv="refresh"|<iframe/);assert.match(read('measurement-card.html'),/launch\.js\?v=launch-pre-alpha27-2/);
 const listeners={},worker={URL,Request,self:{location:{href:'https://fixture.invalid/service-worker.js',origin:'https://fixture.invalid'},addEventListener:(type,fn)=>listeners[type]=fn}};
 vm.runInNewContext(read('service-worker.js'),worker);
 for(const path of ['/pre-alpha/','/pre-alpha/reference-helpers.mjs','/dev/measurement-card.html']){
@@ -125,11 +125,11 @@ console.log('PASS PDF owner: deferred module pause/departure/stale guards, singl
 
 const childBoot="if ('serviceWorker' in navigator) {\n  const workerScope=new URL('./',location.href);\n  navigator.serviceWorker.getRegistration(workerScope.href)\n    .then(registration=>registration&&registration.scope===workerScope.href&&registration.active?.scriptURL===new URL('service-worker.js?v='+BUILD,workerScope).href\n      ? registration.update()\n      : navigator.serviceWorker.register(new URL('service-worker.js?v='+BUILD,workerScope).href,{scope:workerScope.pathname,updateViaCache:'none'}).then(registration=>registration.update()))\n    .catch(()=>{});\n}\n";assert.ok(read('pre-alpha/workspace.mjs').endsWith(childBoot));
 for(const kind of ['child','stale-child','root','absent']){
- const calls={lookup:[],register:[],updates:0},child={scope:'https://fixture.invalid/pre-alpha/',active:{scriptURL:'https://fixture.invalid/pre-alpha/service-worker.js?v=pre-alpha26'},update:async()=>{calls.updates++;}},parent={scope:'https://fixture.invalid/',update:()=>{throw Error('Child boot must never update root');}};
+ const calls={lookup:[],register:[],updates:0},child={scope:'https://fixture.invalid/pre-alpha/',active:{scriptURL:'https://fixture.invalid/pre-alpha/service-worker.js?v=pre-alpha27'},update:async()=>{calls.updates++;}},parent={scope:'https://fixture.invalid/',update:()=>{throw Error('Child boot must never update root');}};
  const staleChild={scope:child.scope,active:{scriptURL:'https://fixture.invalid/pre-alpha/service-worker.js?v=pre-alpha10'},update:()=>{throw Error('Stale child must register current build URL');}};
  const context={URL,navigator:{serviceWorker:{getRegistration:async url=>{calls.lookup.push(url);return kind==='child'?child:kind==='stale-child'?staleChild:kind==='root'?parent:undefined;},register:async(url,options)=>{calls.register.push({url,options});return child;}}}};
  for(const name of ['localStorage','indexedDB','sessionStorage'])Object.defineProperty(context,name,{get(){throw Error('Child worker owner must not access jobs');}});
- await vm.runInNewContext("const BUILD='pre-alpha26';"+childBoot.replace('location.href',"'https://fixture.invalid/pre-alpha/?v=pre-alpha26#home'"),context);assert.deepEqual(calls.lookup,['https://fixture.invalid/pre-alpha/']);assert.equal(calls.updates,1);assert.equal(calls.register.length,kind==='child'?0:1);if(calls.register.length){assert.equal(calls.register[0].url,'https://fixture.invalid/pre-alpha/service-worker.js?v=pre-alpha26');assert.equal(calls.register[0].options.scope,'/pre-alpha/');}
+ await vm.runInNewContext("const BUILD='pre-alpha27';"+childBoot.replace('location.href',"'https://fixture.invalid/pre-alpha/?v=pre-alpha27#home'"),context);assert.deepEqual(calls.lookup,['https://fixture.invalid/pre-alpha/']);assert.equal(calls.updates,1);assert.equal(calls.register.length,kind==='child'?0:1);if(calls.register.length){assert.equal(calls.register[0].url,'https://fixture.invalid/pre-alpha/service-worker.js?v=pre-alpha27');assert.equal(calls.register[0].options.scope,'/pre-alpha/');}
 }
 console.log('PASS child worker owner: exact current-build child reuse; stale-build registration to current URL; parent exclusion; cold registration; no workspace/job access.');
 
