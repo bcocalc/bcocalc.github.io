@@ -69,8 +69,12 @@ export async function runHomeChecks({browser,pw,base,mobile,engine}){
       // Keyboard follows the visible Home actions, never hidden calculator fields.
       const first=page.locator(returning?'#resume-job':'#home-new-job');await first.focus();await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),returning?'New job':'Saved jobs');
-      const beforeNew=await readWorkspaceSnapshot(page);await activate(page.locator('#home-new-job'));assert.ok(await page.locator('#details-dialog').isVisible());
-      await activate(page.locator('[data-close="details-dialog"]'));const afterNew=await readWorkspaceSnapshot(page);
+      const beforeNew=await readWorkspaceSnapshot(page);await activate(page.locator('#home-new-job'));assert.ok(await page.locator('#new-job-dialog').isVisible());
+      // Cancelling the operation chooser leaves the prior draft and storage untouched.
+      await activate(page.locator('#new-job-dialog .dialog-actions [data-close="new-job-dialog"]'));assert.ok(!(await page.locator('#new-job-dialog').isVisible()));assert.ok(await page.locator('#home').isVisible());
+      assert.deepEqual(await readWorkspaceSnapshot(page),beforeNew);
+      await activate(page.locator('#home-new-job'));await activate(page.locator('[data-new-job-type="Hot Tap"]'));assert.ok(await page.locator('#job-workspace').isVisible());assert.ok(!(await page.locator('#details-dialog').isVisible()));
+      const afterNew=await readWorkspaceSnapshot(page);
       assert.equal(afterNew.jobs.length,returning?2:1);
       if(returning){const previous=beforeNew.jobs[0];assert.deepEqual(afterNew.jobs.find(item=>item.id===previous.id),previous);}
       const beforeBrand=await snapshot();

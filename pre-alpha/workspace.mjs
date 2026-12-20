@@ -416,10 +416,8 @@ async function refreshShared() {
   } finally {connectionBusy=false;$('refresh').disabled=false;}
 }
 function showNewJobPicker() {
-  const dialog=$('new-job-dialog');
-  $('new-job-options').innerHTML=$('add-dialog').querySelector('.add-options').innerHTML
-    .replaceAll('data-add-type=', 'data-new-job-type=');
-  dialog.showModal();
+  // Choosing or cancelling here never changes the current draft; a new draft is created only by beginNewJob.
+  $('new-job-dialog').showModal();
 }
 function beginNewJob(type) {
   if(!OPERATION_CHOICES.includes(type)||!$('new-job-dialog').open)return;

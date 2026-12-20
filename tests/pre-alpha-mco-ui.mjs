@@ -99,6 +99,8 @@ try{
     try{
       await page.goto(base+'/pre-alpha/');
       await activate(page.locator('#home-new-job'));
+      await activate(page.locator('[data-new-job-type="Hot Tap"]'));
+      await activate(page.locator('[data-action="details"]').first());
       await page.locator('[data-detail="jobDescription"]').fill('New MCO job');
       await activate(page.locator('#details-form [type="submit"]'));
       await activate(page.locator('[data-step="pipe"]'));
