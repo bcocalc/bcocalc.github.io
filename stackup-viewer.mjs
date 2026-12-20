@@ -6,38 +6,17 @@ export async function openStackup(trigger, url, worker) {
   file.hash = '';
   const dialog = document.createElement('dialog');
   dialog.dataset.stackupReader = '';
+  dialog.setAttribute('data-no-terms', '');
+  const styles = document.createElement('link');
+  styles.rel = 'stylesheet';
+  styles.href = new URL('./stackup-viewer.css', import.meta.url).href;
+  const styled = new Promise(resolve => {
+    styles.onload = () => resolve(true);
+    styles.onerror = () => resolve(false);
+  });
+  document.head.append(styles);
   dialog.setAttribute('aria-label', 'Stack-up PDF');
   dialog.innerHTML = `
-    <style>
-      dialog[data-stackup-reader][open] {
-        position:fixed; inset:0; margin:0; width:100%; height:100%; height:100dvh;
-        max-width:none; max-height:none; padding:0; border:0; border-radius:0;
-        display:flex; flex-direction:column; overflow:hidden;
-        background:#101a29; color:white; font:16px system-ui,sans-serif;
-      }
-      [data-stackup-reader] header, [data-stackup-reader] nav {
-        position:static; display:flex; align-items:center; justify-content:space-between;
-        gap:6px; padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
-        background:#17263b; color:white; flex:none;
-      }
-      [data-stackup-reader] header {padding-top:calc(8px + env(safe-area-inset-top))}
-      [data-stackup-reader] nav {padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-      [data-stackup-reader] strong {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-      [data-stackup-reader] button, [data-stackup-reader] input {
-        box-sizing:border-box; flex:none; width:auto; min-width:44px; min-height:44px;
-        border:1px solid #657995; border-radius:9px; background:#233957; color:white;
-        padding:5px 9px; margin:0; font:600 16px system-ui,sans-serif;
-      }
-      [data-stackup-reader] button:first-child {background:white;color:#14253a}
-      [data-stackup-reader] button:disabled {opacity:.45}
-      [data-stackup-reader] input {width:58px; text-align:center; padding:2px; appearance:textfield}
-      [data-stackup-reader] input::-webkit-inner-spin-button {appearance:none}
-      [data-stackup-reader] form {display:flex; gap:5px; align-items:center; margin:0; white-space:nowrap}
-      [data-stackup-reader] section {overflow:auto; overscroll-behavior:contain; flex:1; min-height:0; padding:0; margin:0}
-      [data-stackup-reader] canvas {display:block; margin:auto; max-width:none; height:auto}
-      [data-stackup-reader] output {display:block; text-align:center; padding:16px}
-      [data-stackup-reader] output:empty {display:none}
-    </style>
     <header><button type="button" autofocus>× Close</button><strong></strong></header>
     <section><output role="status">Loading PDF…</output></section>
     <nav aria-label="PDF controls">
@@ -65,6 +44,7 @@ export async function openStackup(trigger, url, worker) {
     loading?.destroy()?.catch(() => {});
     root.style.overflow = overflow;
     dialog.remove();
+    styles.remove();
     trigger.focus({ preventScroll: true });
   };
 
@@ -116,6 +96,8 @@ export async function openStackup(trigger, url, worker) {
   input.onchange = () => show(input.valueAsNumber);
   input.form.onsubmit = event => { event.preventDefault(); input.blur(); };
   try {
+    if (!await styled) throw new Error('Viewer CSS unavailable');
+    if (!dialog.open) return;
     const lib = await import('./pdf.mjs');
     if (!dialog.open) return;
     lib.GlobalWorkerOptions.workerSrc = worker;

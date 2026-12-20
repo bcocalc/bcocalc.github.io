@@ -14,7 +14,7 @@ const fs = require('node:fs');
       const file = decodeURIComponent(new URL(route.request().url()).pathname.slice(1));
       if (file === 'test') return route.fulfill({contentType:'text/html', body:
         '<meta name="viewport" content="width=device-width"><main></main><script type="module">import {createReferences} from "./pre-alpha/references.mjs";createReferences(document.querySelector("main"))</script>'});
-      return /^(pre-alpha\/)?(vendor\/)?[\w.-]+\.m?js$|^reference\/stackups\/Hot Tap Stackups\.pdf$|^measurement-card\.html$/.test(file) && fs.existsSync(file)
+      return /^(pre-alpha\/)?(vendor\/)?[\w.-]+\.m?js$|^reference\/stackups\/Hot Tap Stackups\.pdf$|^stackup-viewer\.css$|^measurement-card\.html$/.test(file) && fs.existsSync(file)
         ? route.fulfill({path:file}) : route.abort();
     });
     await page.goto('http://localhost/test');
@@ -34,6 +34,7 @@ const fs = require('node:fs');
       await dialog.waitFor({state:'detached'});
       await button.tap();
       await dialog.locator('[aria-label="PDF page 288 of 288"]').waitFor();
+      assert.equal(await dialog.evaluate(el => getComputedStyle(el).display), 'flex');
       assert(await dialog.getByLabel('Next page').isDisabled());
       await dialog.getByLabel('Previous page').tap();
       await dialog.locator('[aria-label="PDF page 287 of 288"]').waitFor();

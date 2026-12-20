@@ -666,7 +666,7 @@
     ]
   },
   "pre-alpha/references.mjs": {
-    "candidate": "09285fa298532a700af9b0689b3fbb3975f8fc9326fa7de420197ac9fd098b54",
+    "candidate": "748d002c558831eab6aeb9eb17f12d5bd01aee93a0358f925fe9fe8bc7aa57a6",
     "baseline": "9b0c6476489b28cc038f6a84aacc9b9f9d52cfb86d9fe0bea07bd802c558340e",
     "edits": [
       [
@@ -773,8 +773,12 @@
     "candidate": "f398be0d604ee5c342b788d4d652f118429afb2f091f0ef50145ed1fd2cb72cb",
     "added": true
   },
+  "stackup-viewer.css": {
+    "candidate": "f4ed7760b8ab00770dd7bd0b2199701c458d5ec19303713835d3644f08c4ffcd",
+    "added": true
+  },
   "stackup-viewer.mjs": {
-    "candidate": "7d9100438bafab6b8399c7a206f5d6d95d5c5f1d7ca1564e328359988d9096fb",
+    "candidate": "65aa89ec2b31bfc60f60f0b831ab6071570307cc42c85765ea5008118796bc64",
     "added": true
   },
   "tests/controlled-handoff-dom.mjs": {
@@ -1069,7 +1073,7 @@
     ]
   },
   "tests/stackup-reader.cjs": {
-    "candidate": "3160000d7c7c39a1a3eac914dec052632e63dcc0447511fe30b8fc2aac1f2a19",
+    "candidate": "110bc9db46fa1027c88ffb0781d6c3cb7dea2836ab8cdc77efcd924450fee3ba",
     "added": true
   }
 }
