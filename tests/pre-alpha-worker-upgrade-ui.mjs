@@ -123,15 +123,31 @@ try{
         // upgrade. Poll the active controller and both cache generations.
         const generation=phase==='old'?baselineCase.cacheRevision:'smart-stop1';
         const other=phase==='old'?'smart-stop1':baselineCase.cacheRevision;
-        await page.waitForFunction(async({build,generation,other})=>{
-          const registration=await navigator.serviceWorker.getRegistration('./');
-          const controller=navigator.serviceWorker.controller;
-          if(!controller?.scriptURL.endsWith('?v='+build)||controller.state!=='activated'||registration?.active?.state!=='activated'||registration.installing||registration.waiting)return false;
-          const keys=await caches.keys(),prefix='tapcalc-pre-alpha-'+build+'-';
-          // The old controller uses the same URL, so wait for both old
-          // caches to be retired before treating candidate activation as done.
-          return keys.includes(prefix+generation)&&!keys.includes(prefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13'));
-        },{build,generation,other},{timeout:30000});
+        // Await asynchronous observations; a Promise is truthy even when it resolves false.
+        const ready=await page.evaluate(async function awaitExactWorkerGeneration({build,generation,other,timeoutMs,pollMs}){
+          let timedOut=false,timer;
+          const cleanupPrefix='tapcalc-pre-alpha-'+build+'-';
+          const deadline=new Promise((_,reject)=>{
+            timer=setTimeout(()=>{
+              timedOut=true;
+              reject(new Error('Exact worker/cache generation did not settle: '+generation));
+            },timeoutMs);
+          });
+          const observe=async()=>{
+            while(!timedOut){
+              const registration=await navigator.serviceWorker.getRegistration('./');
+              const controller=navigator.serviceWorker.controller;
+              if(controller?.scriptURL.endsWith('?v='+build)&&controller.state==='activated'&&registration?.active?.state==='activated'&&!registration.installing&&!registration.waiting){
+                const keys=await caches.keys();
+                if(keys.includes(cleanupPrefix+generation)&&!keys.includes(cleanupPrefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13')))return true;
+              }
+              if(!timedOut)await new Promise(resolve=>setTimeout(resolve,pollMs));
+            }
+          };
+          try{return await Promise.race([observe(),deadline]);}finally{clearTimeout(timer);}
+        },
+        {build,generation,other,timeoutMs:30000,pollMs:50});
+        assert.equal(ready,true,'Candidate worker and exact cache retirement must be verified');
         return;
       }
       await page.waitForFunction(build=>navigator.serviceWorker.controller?.scriptURL.endsWith('?v='+build),build,{timeout:30000});
@@ -147,11 +163,66 @@ try{
     }
     async function waitSaved(){await page.waitForFunction(()=>document.getElementById('save-state').textContent==='Saved on this device');}
     async function value(){return page.locator('[data-field="cpLiManual"]').inputValue();}
+    function startupResource(value){
+      try{
+        const u=new URL(value);
+        if(u.origin!==base)return null;
+        const path=u.pathname;
+        if(path==='/pre-alpha/'||path==='/pre-alpha/index.html')return 'entry';
+        if(path==='/pre-alpha/workspace.mjs')return 'workspace';
+        if(path==='/pre-alpha/workspace-store.mjs')return 'workspace-store';
+        if(path==='/pre-alpha/workspace-database.mjs')return 'workspace-database';
+        if(path==='/pre-alpha/service-worker.js')return 'worker';
+        if(path==='/pre-alpha/firebase-config.js')return 'firebase-config';
+        return null;
+      }catch{return null;}
+    }
     async function load(build){
-      const response=await page.goto(base+'/pre-alpha/#workspace');
-      if(!response)await page.reload();
-      await page.waitForSelector('[data-field="cpLiManual"]');await controlled(build);
-      assert.equal(await page.locator('.edition').textContent(),(build===BUILD?'BUILD ':'PRE-ALPHA ')+build.replace('pre-alpha',''));
+      const events=[];
+      const note=entry=>{if(events.length<30)events.push(entry);};
+      const onResponse=response=>{
+        const resource=startupResource(response.url());
+        if(resource)note({resource,status:response.status(),fromWorker:response.fromServiceWorker()});
+      };
+      const onFailure=request=>{
+        const resource=startupResource(request.url());
+        if(resource)note({resource,networkFailure:true});
+      };
+      const onError=error=>{const names=['AbortError','Error','InvalidStateError','ReferenceError','SecurityError','SyntaxError','TypeError'];
+        note({pageError:names.includes(error.name)?error.name:'other'});};
+      page.on('response',onResponse);page.on('requestfailed',onFailure);page.on('pageerror',onError);
+      try{
+        const response=await page.goto(base+'/pre-alpha/#workspace');
+        if(!response)await page.reload();
+        await page.waitForSelector('[data-field="cpLiManual"]');
+        await controlled(build);
+        assert.equal(await page.locator('.edition').textContent(),(build===BUILD?'BUILD ':'PRE-ALPHA ')+build.replace('pre-alpha',''));
+      }catch(error){
+        const snapshot=page.evaluate(function readStartupDocument(){
+          const node=document.querySelector('[data-field="cpLiManual"]');
+          const edition=document.querySelector('.edition')?.textContent.trim();
+          const state=document.querySelector('#save-state')?.textContent.trim();
+          const knownStates=['Opening device storage...','Saved on this device','Saving on this device…'];
+          return {
+            ready:document.readyState,
+            route:['#workspace','#home','#library'].includes(location.hash)?location.hash:'other',
+            edition:/^(BUILD|PRE-ALPHA) [0-9]{1,3}$/.test(edition??'')?edition:null,
+            saveState:state?(knownStates.includes(state)?state:'other'):null,
+            operations:document.querySelectorAll('#operations [data-operation]').length,
+            fieldPresent:Boolean(node),fieldHasLayout:Boolean(node?.getClientRects().length),
+            controllerState:navigator.serviceWorker?.controller?.state??null,
+          };
+        }).catch(()=>null);
+        let timer;
+        const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),700);});
+        try{
+          const document=await Promise.race([snapshot,timeout]);
+          console.error('TAPCALC_STARTUP_TRACE',JSON.stringify({engine,mobile,phase,build,baseline:baselineCase.cacheRevision??baselineCase.build,events,document}));
+        }finally{clearTimeout(timer);}
+        throw error;
+      }finally{
+        page.off('response',onResponse);page.off('requestfailed',onFailure);page.off('pageerror',onError);
+      }
     }
     const durableSnapshot=()=>readDurableWorkspace(page);
     const durableJob=raw=>JSON.parse(raw).entries.find(entry=>entry.job.id===fixture.id).job;

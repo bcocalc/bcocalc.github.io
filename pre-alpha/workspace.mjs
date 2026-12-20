@@ -330,7 +330,19 @@ function renderResults() {
     $('results').insertAdjacentHTML('beforeend','<p class="value-origin" data-result-origin>'+((stage==='stop'&&[true,'true'].includes(op.state.lsLiManualToggle))||(stage==='plug'&&[true,'true'].includes(op.state.cpLiManualToggle))?'Active manual override':(stage==='tap'&&actualPopFor(op)!==null?'Using applied actual POP; remaining values calculated from setup':'Calculated from setup - not field verified'))+'</p>');
     $('results').insertAdjacentHTML('beforeend','<p class="result-hint fraction-note">'+FRACTION_NOTE+'</p>');
     const missing=results.some(([label,value])=>!optional.includes(label)&&!Number.isFinite(value));
-    if(missing)$('results').insertAdjacentHTML('beforeend','<p class="result-hint">'+(stage==='tap'?'Enter the required measurements for a result. Blank Hot Tap LD uses 0; other empty inputs are not assumed to be zero.':'Enter the measurements for a result. Empty fields are left blank rather than assumed to be zero.')+'</p>');
+    if(missing){
+      const stageChecks=operationWarnings(op,active.sharedState.machineType).filter(w=>w.stage===stage);
+      const guidance=stageChecks.filter(w=>w.kind==='missing').map(w=>w.message.replace(/\.\.$/,'.'));
+      if(!guidance.length&&stage==='pipe'&&familyStage(op)==='hiStop'){
+        const needs=[];
+        if(!Number.isFinite(pipeOD(op.state)))needs.push('Actual pipe O.D.');
+        if(!String(op.state.bcoPipeID??'').trim())needs.push('Pipe I.D.');
+        if(needs.length)guidance.push(('Enter '+needs.join(', ')+'.').replace(/\.\.$/,'.'));
+      }
+      const warningsShown=stageChecks.some(w=>!['info','missing'].includes(w.kind));
+      $('results').insertAdjacentHTML('beforeend','<p class="result-hint">'+escape(guidance.join(' ')||(warningsShown?'Review the '+(STAGE_TITLES[stage]||stages[stage][0])+' input warnings below.':'Enter the measurements for a result. Empty fields are left blank rather than assumed to be zero.'))+'</p>');
+    }
+    if(stage==='pipe'&&results.some(([label,value])=>label==='Coupon free'&&!Number.isFinite(value))&&!String(op.state.bcoCutterID??'').trim())$('results').insertAdjacentHTML('beforeend','<p class="result-hint">Coupon free needs Cutter I.D. BCO uses Cutter O.D.; its result stays independent.</p>');
     if(stage==='pipe'&&familyStage(op)!=='hiStop')$('results').insertAdjacentHTML('beforeend','<p class="result-hint">BCO uses cutter O.D.; coupon free uses cutter I.D. Both show cutter-shell distance, excluding pilot projection.</p>');
     if(stage==='pipe'&&op.state.bcoPipeOD&&!String(op.state.bcoPipeID??'').trim())$('results').insertAdjacentHTML('beforeend','<p class="result-hint">Choose chart dimensions or enter a measured Pipe I.D. Unlisted dimensions are left blank.</p>');
 
