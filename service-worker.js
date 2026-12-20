@@ -1,4 +1,4 @@
-const LAUNCH_VERSION = 'launch-pre-alpha27-2';
+const LAUNCH_VERSION = 'launch-pre-alpha28-2';
 const CACHE_NAME = 'tapcalc-cache-3.0.0-livefix21-' + LAUNCH_VERSION;
 const CACHE_PREFIX = 'tapcalc-cache-';
 // A partial root cache must never masquerade as a complete legacy shell.

@@ -1,6 +1,6 @@
 // Read-only cards for the selected HTS-5014 revision; no job/storage mutation.
-import {calculatePivotSetup,PIVOT_5014_SOURCE,PIVOT_CENTER_GUIDE,PIVOT_CENTER_SOURCE} from './pivot-head-5014.mjs?v=pre-alpha27';
-import {inchText} from './measurement-format.mjs?v=pre-alpha27';
+import {calculatePivotSetup,PIVOT_5014_SOURCE,PIVOT_CENTER_GUIDE,PIVOT_CENTER_SOURCE} from './pivot-head-5014.mjs?v=pre-alpha28';
+import {inchText} from './measurement-format.mjs?v=pre-alpha28';
 const finite=Number.isFinite;
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const inches=value=>inchText(value,'Not available');

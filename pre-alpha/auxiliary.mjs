@@ -1,7 +1,7 @@
-import {createReferences} from './references.mjs?v=pre-alpha27';
-import {ETA_MACHINES,etaFor} from './eta.mjs?v=pre-alpha27';
-import {etaPresentation} from './eta-view.mjs?v=pre-alpha27';
-import {stepsFor} from './model.mjs?v=pre-alpha27';
+import {createReferences} from './references.mjs?v=pre-alpha28';
+import {ETA_MACHINES,etaFor} from './eta.mjs?v=pre-alpha28';
+import {etaPresentation} from './eta-view.mjs?v=pre-alpha28';
+import {stepsFor} from './model.mjs?v=pre-alpha28';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const $=id=>document.getElementById(id);

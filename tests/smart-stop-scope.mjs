@@ -225,7 +225,36 @@ function restoreExactNewJobWorkflow(path,source){
   assert.equal(hash(source),file.beforeSha256,'New Job workflow inverse restores Build 27 source: '+path);
   return source;
 }
+// Exact Build 28 release identity: only the build number moved (27 -> 28). The Build 27 tree
+// (main plus the reviewed New Job workflow) contains no Build 28 tokens, so this inverse is
+// one-to-one; it runs first, then every earlier guard sees the reviewed Build 27 bytes.
+const build28Identity=[['pre-alpha'+28,'pre-alpha'+27],['BUILD '+28,'BUILD '+27],['build '+28,'build '+27]];
+const build28Tests={
+  "tests/pre-alpha-pivot-setup.mjs": {
+    "beforeSha256": "09d343ba58e301b4adc281da3ee436f209825f53743bae8709eb4754e677c628",
+    "afterSha256": "87a6d653c9ed0da11b4430988d69bddc9bf12a05dff830d2ce94df3285111da6",
+    "hunks": [
+      {
+        "offset": 8649,
+        "before": "eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+27,'pre-alpha'+26)).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');\n",
+        "after": "eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+28,'pre-alpha'+26)).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');\n"
+      }
+    ]
+  }
+};
+function restoreExactBuild28(path,source){
+  for(const [current,prior] of build28Identity)source=source.replaceAll(current,prior);
+  const file=build28Tests[path];
+  if(!file||hash(source)!==file.afterSha256)return source;
+  for(const hunk of [...file.hunks].reverse()){
+    assert.equal(source.slice(hunk.offset,hunk.offset+hunk.after.length),hunk.after,'Exact Build 28 test span: '+path);
+    source=source.slice(0,hunk.offset)+hunk.before+source.slice(hunk.offset+hunk.after.length);
+  }
+  assert.equal(hash(source),file.beforeSha256,'Build 28 test inverse restores Build 27 source: '+path);
+  return source;
+}
 export function restoreSmartStop(path,source){
+  source=restoreExactBuild28(path,source);
   source=restoreExactNewJobWorkflow(path,source);
   source=restoreExactReleaseIdentity(source);
   source=restoreExactBuild27Tests(path,source);

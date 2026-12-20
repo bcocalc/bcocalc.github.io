@@ -59,7 +59,7 @@ try{
     await page.addInitScript(old=>{if(!localStorage.getItem('measurementCardHistoryV1'))localStorage.setItem('measurementCardHistoryV1',old);},stored);
     await page.goto(url+'/pre-alpha/');
     await page.waitForFunction(()=>document.getElementById('connection').textContent.includes('Connected'));
-    // The visible build label matches the synchronized release identity (e.g. pre-alpha27 -> BUILD 27).
+    // The visible build label matches the synchronized release identity (e.g. pre-alpha28 -> BUILD 28).
     assert.equal((await page.locator('.edition').first().textContent()).trim(),'BUILD '+BUILD.replace(/^pre-alpha/,''),device+': visible build label');
     let opened='';
     for(const item of cases){
