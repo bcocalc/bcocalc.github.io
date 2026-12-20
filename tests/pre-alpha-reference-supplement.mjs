@@ -16,11 +16,11 @@ const plain=text=>text.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&q
 let checks=0;
 function check(label,fn){fn();checks++;console.log('PASS '+label);}
 
-check('450 stack-up records retain every original value and OCR annotation',()=>{
+check('468 stack-up records match the reviewed legacy index',()=>{
   const context={window:{}};vm.runInNewContext(read('stackup-data.js'),context,{timeout:1000});
   assert.deepEqual(data.stackups,JSON.parse(JSON.stringify(context.window.TAPCALC_STACKUP_REFERENCES)));
-  assert.equal(data.stackups.length,450);
-  assert.equal(new Set(data.stackups.map(row=>row.id)).size,450);
+  assert.equal(data.stackups.length,468);
+  assert.equal(new Set(data.stackups.map(row=>row.id)).size,468);
 });
 check('15 PDF source identities and page-specific records are preserved',()=>{
   const names=[...new Set(data.stackups.map(row=>row.source))];

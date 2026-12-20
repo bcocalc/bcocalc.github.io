@@ -1,4 +1,4 @@
-import {BUILD} from './model.mjs?v=pre-alpha26';
+import {BUILD} from './model.mjs?v=pre-alpha29';
 
 const hotTap='Level I Training / 6- Measurments.pdf';
 export const MEASUREMENT_FIGURES={

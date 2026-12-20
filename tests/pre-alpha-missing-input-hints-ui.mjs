@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {dirname,join} from 'node:path';
+import {BUILD} from '../pre-alpha/model.mjs';
 const require=createRequire(import.meta.url);
 let pw;try{pw=require('playwright');}catch{pw=require(join(dirname(dirname(process.execPath)),'node_modules/playwright'));}
 const engine=process.env.TAPCALC_BROWSER||'chromium';
@@ -58,6 +59,8 @@ try{
     await page.addInitScript(old=>{if(!localStorage.getItem('measurementCardHistoryV1'))localStorage.setItem('measurementCardHistoryV1',old);},stored);
     await page.goto(url+'/pre-alpha/');
     await page.waitForFunction(()=>document.getElementById('connection').textContent.includes('Connected'));
+    // The visible build label matches the synchronized release identity (e.g. pre-alpha29 -> BUILD 29).
+    assert.equal((await page.locator('.edition').first().textContent()).trim(),'BUILD '+BUILD.replace(/^pre-alpha/,''),device+': visible build label');
     let opened='';
     for(const item of cases){
       const label=device+' '+item.job+' '+item.stage;
@@ -87,7 +90,7 @@ try{
     assert.equal(await page.evaluate(()=>localStorage.getItem('measurementCardHistoryV1')),stored,device+': viewing hints must not rewrite synthetic saved jobs');
     await context.close();
   }
-  console.log('PASS missing-input hints: '+cases.length+' cases on phone and desktop with synthetic jobs');
+  console.log('PASS missing-input hints: '+cases.length+' cases on phone and desktop with synthetic jobs; label BUILD '+BUILD.replace(/^pre-alpha/,''));
 }finally{
   await browser?.close();server.kill();
 }

@@ -21,7 +21,7 @@ try{
       {id:'east',label:'Line Stop 1',operationType:'Line Stop',state:{bcoPipeMaterial:'CarbonSteel',bcoPipeOD:'24.0',md:'11'},workspaceStage:'pipe'},
       {id:'west',label:'Line Stop 2',operationType:'Line Stop',state:{bcoPipeMaterial:'CarbonSteel',bcoPipeOD:'24.0',md:'22'},workspaceStage:'pipe'}
     ]}});
-    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha26',activeId:job.id,jobs:[job]}));},{job,key:STORAGE_KEY});
+    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha29',activeId:job.id,jobs:[job]}));},{job,key:STORAGE_KEY});
     await page.goto(base+'/pre-alpha/#workspace');
     const rename=page.getByRole('button',{name:'Rename',exact:true});
     await rename.waitFor();

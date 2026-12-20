@@ -63,6 +63,7 @@ const details=JSON.stringify(referenceTables('pivothead',input));assert.doesNotM
 ok(pivotSetupFields().some(f=>f.key==='headType'&&f.options[0][0]===''));ok(!pivotSetupFields().some(f=>f.key==='pressureBand'));
 // Retained legacy calculations remain byte-identical for historical parity;
 // active Pivot UI instead imports the explicitly separate5014 module.
-eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url))).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');
+// Build 27 changed only the synchronized module query token; compare against the Build 26 bytes.
+eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+29,'pre-alpha'+26)).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');
 const worker=readFileSync(new URL('../pre-alpha/service-worker.js',import.meta.url),'utf8');assert.match(worker,/pivot-setup-view\.mjs/);assert.match(worker,/pivot-head-5014\.mjs/);
 console.log('PASS '+checks+' Pivot5014 checks: exact source ranges, inclusive unrounded boundaries, unsupported families/sizes, neutral seal comparisons, separately identified strict shop backing trigger, unresolved backing O.D., invalid geometry, current UI routing, no input mutation, unchanged legacy helpers');

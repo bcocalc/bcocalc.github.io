@@ -1,5 +1,5 @@
-const LAUNCH_VERSION = 'launch-pre-alpha26-2';
-const CACHE_NAME = 'tapcalc-cache-3.0.0-livefix21-audit1-' + LAUNCH_VERSION;
+const LAUNCH_VERSION = 'launch-pre-alpha29-2';
+const CACHE_NAME = 'tapcalc-cache-3.0.0-livefix21-' + LAUNCH_VERSION;
 const CACHE_PREFIX = 'tapcalc-cache-';
 // A partial root cache must never masquerade as a complete legacy shell.
 const HOLD_HTML = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TapCalc V.3 — recovery</title><h1>TapCalc V.3</h1><p>The offline calculator files are incomplete. Your saved jobs have not been changed. Reconnect and reload this page.</p><p><a href="./">Reload launch page</a></p><p><a href="./measurement-card.html?legacy=1&amp;v=3.0.0-livefix21#bco">Open legacy calculator directly</a></p></html>';
@@ -10,7 +10,7 @@ const ASSETS = [
   './launch.js?v=' + LAUNCH_VERSION,
   './measurement-card.html',
   './styles.css?v=3.0.0-livefix21',
-  './measurement.js?v=3.0.0-livefix21-audit1',
+  './measurement.js?v=3.0.0-livefix21-b29',
   './reference/cutter-sizes.js?v=3.0.0-livefix21',
   './reference/cutter-sizes.css?v=3.0.0-livefix21',
   './cloud-sync.js?v=3.0.0-livefix21',
@@ -31,13 +31,13 @@ const ASSETS = [
   './overlays/tapcalc-mobile-reliability.js?v=3.0.0-livefix21',
   './pdf.mjs?v=3.0.0-livefix21',
   './pdf.worker.mjs?v=3.0.0-livefix21',
-  './stackup-data.js?v=3.0.0-livefix21-audit1',
+  './stackup-data.js?v=3.0.0-livefix21-b29',
   './manifest.json',
   './firebase-config.js?v=3.0.0-livefix21',
   './team-logo.png'
 ];
 
-const CRITICAL = ['./','./index.html','./manifest.json','./launch.js?v='+LAUNCH_VERSION,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21-audit1','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];
+const CRITICAL = ['./','./index.html','./manifest.json','./launch.js?v='+LAUNCH_VERSION,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21-b29','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

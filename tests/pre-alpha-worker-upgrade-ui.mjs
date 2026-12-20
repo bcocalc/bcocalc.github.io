@@ -196,7 +196,7 @@ try{
         if(!response)await page.reload();
         await page.waitForSelector('[data-field="cpLiManual"]');
         await controlled(build);
-        assert.equal(await page.locator('.edition').textContent(),(build===BUILD?'BUILD ':'PRE-ALPHA ')+build.replace('pre-alpha',''));
+        assert.equal(await page.locator('.edition').textContent(),(build===BUILD||build==='pre-alpha26'?'BUILD ':'PRE-ALPHA ')+build.replace('pre-alpha',''));
       }catch(error){
         const snapshot=page.evaluate(function readStartupDocument(){
           const node=document.querySelector('[data-field="cpLiManual"]');

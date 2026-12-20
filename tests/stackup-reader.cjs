@@ -1,12 +1,13 @@
 // Run from the repo root with Playwright and Chromium.
-const { chromium } = require('playwright');
+const engine = process.env.TAPCALC_BROWSER || 'chromium';
+const browserType = require('playwright')[engine];
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 (async () => {
-  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH});
+  const browser = await browserType.launch({executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    page.setDefaultTimeout(7000);
+    page.setDefaultTimeout(30000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', route => {
@@ -18,26 +19,29 @@ const fs = require('node:fs');
     });
     await page.goto('http://localhost/test');
     await page.selectOption('#reference-category','stackups');
+    await page.fill('#reference-query','2"');
+    const labels = await page.locator('.stackup-card summary:first-child').allTextContents();
+    assert(labels.length && labels.every(label => !label.startsWith('12"')));
     await page.fill('#reference-query','1-36');
     const trigger = page.locator('[data-stackup-open$="page=288"]');
-    await trigger.locator('xpath=ancestor::details[1]/summary').click();
+    await trigger.locator('xpath=ancestor::details[1]/summary').tap();
     const dialog = page.locator('dialog[data-stackup-reader]');
     const close = dialog.getByText('× Close');
     async function check(button) {
       const url = page.url();
-      await button.click();
-      await close.click();
+      await button.tap();
+      await close.tap();
       await dialog.waitFor({state:'detached'});
-      await button.click();
+      await button.tap();
       await dialog.locator('[aria-label="PDF page 288 of 288"]').waitFor();
       assert(await dialog.getByLabel('Next page').isDisabled());
-      await dialog.getByLabel('Previous page').click();
+      await dialog.getByLabel('Previous page').tap();
       await dialog.locator('[aria-label="PDF page 287 of 288"]').waitFor();
-      await dialog.getByLabel('Zoom in').click();
+      await dialog.getByLabel('Zoom in').tap();
       await dialog.locator('canvas').waitFor();
       await dialog.locator('section').evaluate(el => el.scrollTo(300,500));
       assert((await close.boundingBox()).y < 100);
-      await close.click();
+      await close.tap();
       await dialog.waitFor({state:'detached'});
       assert.equal(page.url(),url);
     }

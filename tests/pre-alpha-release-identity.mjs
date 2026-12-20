@@ -7,10 +7,10 @@ import {WORKSPACE_DATABASE} from '../pre-alpha/workspace-database.mjs';
 
 const root=new URL('../pre-alpha/',import.meta.url);
 const text=name=>readFileSync(new URL(name,root),'utf8');
-assert.equal(BUILD,'pre-alpha26');
+assert.equal(BUILD,'pre-alpha29');
 const html=text('index.html');
 assert.match(html,/<title>TapCalc V\.3<\/title>/);
-assert.match(html,/<span class="edition">BUILD 26<\/span>/);
+assert.match(html,/<span class="edition">BUILD 29<\/span>/);
 for(const asset of ['workspace.css','firebase-config.js','workspace.mjs'])assert.ok(html.includes('./'+asset+'?v='+BUILD));
 const config={window:{}};vm.runInNewContext(text('firebase-config.js'),config);
 assert.equal(config.window.TAPCALC_PRE_ALPHA_BUILD,BUILD);
@@ -52,7 +52,7 @@ assert.ok(tokens>30,'Check actual module, CSS, configuration and worker identiti
 assert.match(text('workspace.mjs'),/register\(new URL\('service-worker\.js\?v='\+BUILD,workerScope\)\.href/);
 assert.match(text('workspace.mjs'),/workerScope=new URL\('\.\/',location\.href\)/);
 assert.match(text('workspace.mjs'),/scope:workerScope\.pathname/);
-assert.match(text('AGENTS.md'),/- Build: pre-alpha26\./);
+assert.match(text('AGENTS.md'),/- Build: pre-alpha29\./);
 assert.equal(STORAGE_KEY,'tapcalcPreAlpha01Workspace');
 assert.equal(WORKSPACE_KEY,'tapcalcPreAlpha01WorkspaceConcurrentV1');
 assert.equal(WORKSPACE_DATABASE,'tapcalc-pre-alpha-workspace-v1');

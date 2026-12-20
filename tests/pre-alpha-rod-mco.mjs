@@ -1,3 +1,4 @@
+import {restoreBuild28} from './stackup-scope.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -7,14 +8,25 @@ import {worksheetFor,historicalMcoFor,historicalRodMcoFor,historicalRodMcoMarkup
 const state={bcoPipeMaterial:'CarbonSteel',bcoPipeOD:'6.0',preAlphaPipeOD:'6 5/8',bcoPipeID:'6',bcoCutterOD:'4',md:'10',ld:'',ptc:'1 1/4',start:'2',mt:'52',pod:'99',rmco:'999',rodMco:'888',future:{keep:[1,2]}};
 const op=patch=>({id:'one',operationType:'Hot Tap',state:{...state,...patch}});
 const value=operation=>resultsFor(operation,'tap').find(([label])=>label==='Rod MCO')?.[1];
-const source=readFileSync(new URL('../measurement.js',import.meta.url),'utf8');
+// The modern model accepts signed operands and blank LD. Compare those cases with
+// the exact historical calculator and check the current legacy validation separately.
+const live=readFileSync(new URL('../measurement.js',import.meta.url),'utf8').replaceAll('\r\n','\n');
+const source=restoreBuild28('measurement.js',live);
 const calc=source.slice(source.indexOf('function calcHotTap() {'),source.indexOf('\n[mdEl, ldEl, ptcEl, podEl, startEl, mtEl, signEl]'));
 assert.match(calc,/const li = md \+ ld/);assert.match(calc,/const pop = start \+ li/);assert.match(calc,/const rmco = pop \+ mco/);
 function legacyReading(s){
   const node=value=>({value,textContent:''}),g=geometry(s);
   const elements=Object.fromEntries(['liEl','ttdEl','mcoEl','popEl','copEl','rbcoEl','rmcoEl','rbcoGeomEl'].map(key=>[key,node('')]));
   const context=vm.createContext({...elements,mdEl:node(s.md),ldEl:node(s.ld),signEl:node(s.ldSign),ptcEl:node(s.ptc),podEl:node(String(g.od)),startEl:node(s.start),mtEl:node(s.mt),data:{bco:g.bco},geometry:{pipeOD:g.od,wall:g.wall},getMeasurementValue:el=>number(el.value),hotTapWarnEl:{innerHTML:'',classList:{toggle(){}}},updateSummary(){},lastHotTap:{}});
-  vm.runInContext(calc+'\ncalcHotTap();',context);return elements.rmcoEl.textContent;
+  const current=live.slice(live.indexOf('function calcHotTap() {'),live.indexOf('\n[mdEl, ldEl, ptcEl, podEl, startEl, mtEl, signEl]'));
+  context.hotTapWarnEl.classList.add=()=>{};
+  vm.runInContext(current+'\ncalcHotTap();',context);
+  const valid=number(s.md)>0 && [s.ld,s.ptc,s.start].every(v=>Number.isFinite(number(v)) && number(v)>=0) && number(s.mt)>0;
+  const displayed=elements.rmcoEl.textContent;
+  if(!valid)assert.equal(displayed,'-','Invalid legacy inputs must clear the rod result');
+  vm.runInContext(calc+'\ncalcHotTap();',context);
+  if(valid)assert.equal(displayed,elements.rmcoEl.textContent,'Valid rod result retains historical arithmetic');
+  return elements.rmcoEl.textContent;
 }
 for(const patch of [{},{ld:'2 1/2',ldSign:'-'},{ld:'-2 1/2',ldSign:'-'},{ld:'-1/2',ldSign:'+'},{md:'-10',start:'-2',ptc:'-1/4'},{start:'0',md:'0',ld:'0',ptc:'0'},{preAlphaPipeOD:'26',start:'-1 1/2',md:'20 1/4'},{preAlphaPipeOD:'28',ptc:'1/2'},{ld:undefined},{ld:'  '},{bcoPipeID:'',bcoCutterOD:''}]){
   const operation=op(patch),before=structuredClone(operation),reading=value(operation);

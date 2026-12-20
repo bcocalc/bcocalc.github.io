@@ -1,10 +1,11 @@
 // Run from the repository root with Playwright installed and Chromium available.
 // CHROMIUM_PATH=/usr/bin/chromium node tests/legacy-measurements.cjs
-const { chromium } = require('playwright');
+const engine = process.env.TAPCALC_BROWSER || 'chromium';
+const browserType = require('playwright')[engine];
 const assert = require('node:assert/strict');
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await browserType.launch({ executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined });
   try {
     const page = await browser.newPage();
     const errors = [];

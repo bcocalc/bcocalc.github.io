@@ -1,18 +1,18 @@
-import {createWorkspaceStore,WORKSPACE_KEY} from './workspace-store.mjs?v=pre-alpha26';
-import {installModernSharing} from './modern-ui.mjs?v=pre-alpha26';
-import {createSharedLibrary} from './shared-library.mjs?v=pre-alpha26';
-import {PRODUCTION_MODERN_BINDING} from './modern-sharing-config.mjs?v=pre-alpha26';
-import {installExports} from './exports.mjs?v=pre-alpha26';
-import {FIELD_HELP,installHelp} from './help.mjs?v=pre-alpha26';
-import {measurementHelpMarkup} from './measurement-help.mjs?v=pre-alpha26';
-import {installMeasurementFigures} from './measurement-figures.mjs?v=pre-alpha26';
-import {initAuxiliary} from './auxiliary.mjs?v=pre-alpha26';
-import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha26';
-import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha26';
-import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha26';
-import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha26';
-import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,SMART_STOP_INPUTS,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha26';
-import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha26';
+import {createWorkspaceStore,WORKSPACE_KEY} from './workspace-store.mjs?v=pre-alpha29';
+import {installModernSharing} from './modern-ui.mjs?v=pre-alpha29';
+import {createSharedLibrary} from './shared-library.mjs?v=pre-alpha29';
+import {PRODUCTION_MODERN_BINDING} from './modern-sharing-config.mjs?v=pre-alpha29';
+import {installExports} from './exports.mjs?v=pre-alpha29';
+import {FIELD_HELP,installHelp} from './help.mjs?v=pre-alpha29';
+import {measurementHelpMarkup} from './measurement-help.mjs?v=pre-alpha29';
+import {installMeasurementFigures} from './measurement-figures.mjs?v=pre-alpha29';
+import {initAuxiliary} from './auxiliary.mjs?v=pre-alpha29';
+import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha29';
+import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha29';
+import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha29';
+import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha29';
+import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,SMART_STOP_INPUTS,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha29';
+import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha29';
 const $ = id => document.getElementById(id);
 installMeasurementFigures(document);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -415,6 +415,24 @@ async function refreshShared() {
     notify(error.message||'Shared jobs could not be loaded.');
   } finally {connectionBusy=false;$('refresh').disabled=false;}
 }
+function showNewJobPicker() {
+  // Choosing or cancelling here never changes the current draft; a new draft is created only by beginNewJob.
+  $('new-job-dialog').showModal();
+}
+function beginNewJob(type) {
+  if(!OPERATION_CHOICES.includes(type)||!$('new-job-dialog').open)return;
+  const job=newJob();
+  const first=job.operations[0];
+  chooseOperationType(job,first,type);
+  const entry=stepsFor(first).includes('pipe')?'pipe':(stepsFor(first)[1]||'setup');
+  rememberStage(first,entry);
+  $('new-job-dialog').close();
+  active=job;
+  stage=entry;
+  persist();
+  renderWorkspace();
+  page('workspace');
+}
 function editDetails() {
   if(!active){active=newJob();persist();renderWorkspace();}
   $('details-fields').innerHTML=details.map(([key,label,type])=>fieldMarkup([key,label,type||'text'],active.sharedState[key],'data-detail')).join('');
@@ -442,7 +460,8 @@ document.addEventListener('click',event=>{
   }
   if(button.dataset.source){source=button.dataset.source;visibleLimit=30;renderLibrary();}
   if(button.dataset.action==='library')page('library');
-  if(button.dataset.action==='new'){active=newJob();stage='setup';persist();renderWorkspace();page('workspace');editDetails();}
+  if(button.dataset.newJobType!==undefined){beginNewJob(button.dataset.newJobType);return;}
+  if(button.dataset.action==='new'){showNewJobPicker();return;}
   if(button.dataset.action==='details')editDetails();
   if(button.dataset.action==='add')$('add-dialog').showModal();
   if(button.dataset.action==='rename'&&operation()){

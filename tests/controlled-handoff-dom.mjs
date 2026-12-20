@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {MessageChannel} from 'node:worker_threads';
-const source=readFileSync(new URL('../launch.js',import.meta.url),'utf8'),VERSION='launch-pre-alpha26-2',APP='pre-alpha26';
+const source=readFileSync(new URL('../launch.js',import.meta.url),'utf8'),VERSION='launch-pre-alpha29-2',APP='pre-alpha29';
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture({unsupported=false,throwNavigation=false}={}){
  const events={},controls=new Map(),requests=[],failures=[],deadlines=new Set();let stopped=0;

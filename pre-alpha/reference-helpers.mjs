@@ -1,8 +1,8 @@
 // Read-only helpers migrated from established TapCalc sources at 3caf01f.
 // No storage, job mutation, cloud transport, or generic Hot Tap fallback.
-import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha26';
+import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha29';
 
-import {inchText,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha26';
+import {inchText,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha29';
 
 const REFERENCE_NOTE = 'Read-only reference helper. Confirm the source, physical equipment, and approved procedure before use. Results do not change job measurements and are not setup approval. '+FRACTION_NOTE;
 const finite = Number.isFinite;

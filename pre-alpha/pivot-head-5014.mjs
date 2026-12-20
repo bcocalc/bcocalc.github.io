@@ -1,8 +1,8 @@
 // Scoped conventional-pivot reference, separate from retained legacy helpers.
 // No job/storage writes. Dimensions are comparisons, never setup approval.
-import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha26';
-import {parseHelperMeasurement} from './reference-helpers.mjs?v=pre-alpha26';
-import {inchText,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha26';
+import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha29';
+import {parseHelperMeasurement} from './reference-helpers.mjs?v=pre-alpha29';
+import {inchText,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha29';
 
 export const PIVOT_5014_SOURCE={document:'HTS-5014 — Sealing Element and Nose Plate Guidelines',revision:'Rev. 2, July 29, 2025',dimensions:'Section 10, pages 9–10',seals:'Seal notes, pages 2 and 4'};
 export const PIVOT_CENTER_GUIDE='Use the center punch mark when present. If it is missing, use two consecutive bolt holes to draw the two opposite-side lines. Their intersection identifies the hole-pattern center. Confirm the intended line alignment for this head; do not guess the construction. Confirm this corresponds to the nose-piece center before measuring the load-pad radius.';

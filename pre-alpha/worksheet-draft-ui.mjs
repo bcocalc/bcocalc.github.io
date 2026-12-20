@@ -1,4 +1,4 @@
-import {WORKSHEET_SOURCE,WORKSHEET_FIELDS,createWorksheetDraft,applyHotTapCandidates,setWorksheetValue,worksheetLayout,worksheetPrintDocument} from './worksheet-draft.mjs?v=pre-alpha26';
+import {WORKSHEET_SOURCE,WORKSHEET_FIELDS,createWorksheetDraft,applyHotTapCandidates,setWorksheetValue,worksheetLayout,worksheetPrintDocument} from './worksheet-draft.mjs?v=pre-alpha29';
 // User deferred this feature until after launch. Fixed source gate; no runtime opt-in.
 const WORKSHEET_LAUNCH_ENABLED=false;
 if(!WORKSHEET_LAUNCH_ENABLED){
@@ -29,7 +29,7 @@ async function loadTemplate(file){
   const bytes=new Uint8Array(await file.arrayBuffer());const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');
   if(digest!==WORKSHEET_SOURCE.sha256)throw Error('This is not the reviewed HTS-5201 source version. Nothing was printed. Select the correct original file.');
   const pdfjs=await import('../pdf.mjs');if(token!==generation||closed)return;
-  pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha26',import.meta.url).href;
+  pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha29',import.meta.url).href;
   loadingTask=pdfjs.getDocument({data:bytes,isEvalSupported:false});const pdf=await loadingTask.promise;if(token!==generation||closed)return;
   if(pdf.numPages<5)throw Error('The reviewed worksheet page is missing.');
   const page=await pdf.getPage(5),actual=page.getViewport({scale:1});if(Math.abs(actual.width-612)>.1||Math.abs(actual.height-792)>.1)throw Error('Worksheet page 5 must be Letter 612 x 792 points.');

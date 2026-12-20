@@ -22,7 +22,7 @@ try{
     const job=normalizeJob({id:'isolated-smart-stop',source:'experimental',jobBundle:{selectedOperationId:'existing',operations:[
       {id:'existing',label:'Line Stop 1',operationType:'Line Stop',state:{bcoPipeMaterial:'CarbonSteel',bcoPipeOD:'24.0',md:'11',lsLd:'2.125'},workspaceStage:'pipe'}
     ]}});
-    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha26',activeId:job.id,jobs:[job]}));},{job,key:STORAGE_KEY});
+    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha29',activeId:job.id,jobs:[job]}));},{job,key:STORAGE_KEY});
     await page.goto(base+'/pre-alpha/#workspace');
     const add=page.getByRole('button',{name:'+ Add operation',exact:true});
     await add.waitFor();
