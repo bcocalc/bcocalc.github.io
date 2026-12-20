@@ -71,7 +71,46 @@ function restoreExactHintsRegistration(path,source){
   assert.equal(hash(prior),change.beforeSha256,'Hints test registration inverse restores original release check: '+path);
   return prior;
 }
+// Exact Build 27 release identity: the only change is the build number (26 -> 27) in the
+// synchronized identifiers. Main at the Build 26 release contains none of the Build 27 tokens,
+// so this inverse is one-to-one; every prior pin below still compares against Build 26 source.
+const releaseIdentity=[['pre-alpha'+27,'pre-alpha'+26],['BUILD '+27,'BUILD '+26],['build '+27,'build '+26]];
+function restoreExactReleaseIdentity(source){
+  for(const [current,prior] of releaseIdentity)source=source.replaceAll(current,prior);
+  return source;
+}
+// Exact Build 27 test adjustments. Legacy-helper byte pin (compare against Build 26 bytes).
+const exactPivotHelperPin={
+  "path": "tests/pre-alpha-pivot-setup.mjs",
+  "offset": 8551,
+  "before": "eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url)",
+  "after": "// Build 27 changed only the synchronized module query token; compare against the Build 26 bytes.\neq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+27,'pre-alpha'+26",
+  "beforeSha256": "d538542e1a7329c79ac2578d88e449386908d80c88620a214e007e6c2b353ec5",
+  "afterSha256": "09d343ba58e301b4adc281da3ee436f209825f53743bae8709eb4754e677c628"
+};
+// Exact Build 27 adjustment: the Build 26 baselines already show the BUILD label (one added clause).
+const exactBaselineLabel={
+  "path": "tests/pre-alpha-worker-upgrade-ui.mjs",
+  "offset": 13319,
+  "before": "",
+  "after": "||build==='pre-alpha26'",
+  "beforeSha256": "d3391afd768cebeb6ac1350359e6ba591539f1cb6d7473398f74c3eb3c24fe4d",
+  "afterSha256": "9b2e0b8198225c668833cd95b1816b96ed372cd5bda270a56055e43e42bd3209"
+};
+function restoreExactBuild27Tests(path,source){
+  for(const change of [exactPivotHelperPin,exactBaselineLabel]){
+    if(path!==change.path||hash(source)!==change.afterSha256)continue;
+    const {offset,before,after}=change;
+    assert.equal(source.slice(offset,offset+after.length),after,'Exact Build 27 test span: '+path);
+    const prior=source.slice(0,offset)+before+source.slice(offset+after.length);
+    assert.equal(hash(prior),change.beforeSha256,'Build 27 test inverse restores original: '+path);
+    return prior;
+  }
+  return source;
+}
 export function restoreSmartStop(path,source){
+  source=restoreExactReleaseIdentity(source);
+  source=restoreExactBuild27Tests(path,source);
   source=restoreExactBaselineWorkflow(path,source);
   source=restoreExactWorkerReadiness(path,source);
   source=restoreExactHintsRegistration(path,source);

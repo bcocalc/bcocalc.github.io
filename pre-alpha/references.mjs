@@ -1,10 +1,10 @@
-import {DATA} from './reference-data.mjs?v=pre-alpha26';
-import {number,geometry} from './model.mjs?v=pre-alpha26';
-import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha26';
-import {SUPPLEMENT} from './reference-supplement-data.mjs?v=pre-alpha26';
-import {helperFields,helperReference,FOLDING_NOTES,UWIRE_NOTES} from './reference-helpers.mjs?v=pre-alpha26';
-import {pivotSetupFields,pivotSetupReference,PIVOT_5014_NOTES,PIVOT_5014_SOURCE} from './pivot-head-5014.mjs?v=pre-alpha26';
-import {renderPivotSetup,pivotSetupSummary} from './pivot-setup-view.mjs?v=pre-alpha26';
+import {DATA} from './reference-data.mjs?v=pre-alpha27';
+import {number,geometry} from './model.mjs?v=pre-alpha27';
+import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha27';
+import {SUPPLEMENT} from './reference-supplement-data.mjs?v=pre-alpha27';
+import {helperFields,helperReference,FOLDING_NOTES,UWIRE_NOTES} from './reference-helpers.mjs?v=pre-alpha27';
+import {pivotSetupFields,pivotSetupReference,PIVOT_5014_NOTES,PIVOT_5014_SOURCE} from './pivot-head-5014.mjs?v=pre-alpha27';
+import {renderPivotSetup,pivotSetupSummary} from './pivot-setup-view.mjs?v=pre-alpha27';
 const fieldChecklistNote=SUPPLEMENT.fieldChecklistNote.replace('this pre-alpha study','this workspace').replace('pre-alpha edits','working-copy edits');
 const stopMathNote=SUPPLEMENT.stopMathNote.replace('the pre-alpha general','the general');
 
@@ -350,7 +350,7 @@ async function previewStackup(trigger,previews) {
   try{
     const pdfjs=await import('../pdf.mjs');if(cancelled)return;
     // Isolate the PDF.js cancellation backport from the shared live/dev worker.
-    pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha26',import.meta.url).href;
+    pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha27',import.meta.url).href;
     loadingTask=pdfjs.getDocument({url:new URL(source.path,import.meta.url).href,isEvalSupported:false});pdf=await loadingTask.promise;if(cancelled)return;
     const page=await pdf.getPage(row.sourcePage);if(cancelled)return;
     const unit=page.getViewport({scale:1}),width=Math.max(240,holder.clientWidth||600),scale=Math.min(2,width/unit.width),viewport=page.getViewport({scale});
