@@ -123,15 +123,31 @@ try{
         // upgrade. Poll the active controller and both cache generations.
         const generation=phase==='old'?baselineCase.cacheRevision:'smart-stop1';
         const other=phase==='old'?'smart-stop1':baselineCase.cacheRevision;
-        await page.waitForFunction(async({build,generation,other})=>{
-          const registration=await navigator.serviceWorker.getRegistration('./');
-          const controller=navigator.serviceWorker.controller;
-          if(!controller?.scriptURL.endsWith('?v='+build)||controller.state!=='activated'||registration?.active?.state!=='activated'||registration.installing||registration.waiting)return false;
-          const keys=await caches.keys(),prefix='tapcalc-pre-alpha-'+build+'-';
-          // The old controller uses the same URL, so wait for both old
-          // caches to be retired before treating candidate activation as done.
-          return keys.includes(prefix+generation)&&!keys.includes(prefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13'));
-        },{build,generation,other},{timeout:30000});
+        // Await asynchronous observations; a Promise is truthy even when it resolves false.
+        const ready=await page.evaluate(async function awaitExactWorkerGeneration({build,generation,other,timeoutMs,pollMs}){
+          let timedOut=false,timer;
+          const cleanupPrefix='tapcalc-pre-alpha-'+build+'-';
+          const deadline=new Promise((_,reject)=>{
+            timer=setTimeout(()=>{
+              timedOut=true;
+              reject(new Error('Exact worker/cache generation did not settle: '+generation));
+            },timeoutMs);
+          });
+          const observe=async()=>{
+            while(!timedOut){
+              const registration=await navigator.serviceWorker.getRegistration('./');
+              const controller=navigator.serviceWorker.controller;
+              if(controller?.scriptURL.endsWith('?v='+build)&&controller.state==='activated'&&registration?.active?.state==='activated'&&!registration.installing&&!registration.waiting){
+                const keys=await caches.keys();
+                if(keys.includes(cleanupPrefix+generation)&&!keys.includes(cleanupPrefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13')))return true;
+              }
+              if(!timedOut)await new Promise(resolve=>setTimeout(resolve,pollMs));
+            }
+          };
+          try{return await Promise.race([observe(),deadline]);}finally{clearTimeout(timer);}
+        },
+        {build,generation,other,timeoutMs:30000,pollMs:50});
+        assert.equal(ready,true,'Candidate worker and exact cache retirement must be verified');
         return;
       }
       await page.waitForFunction(build=>navigator.serviceWorker.controller?.scriptURL.endsWith('?v='+build),build,{timeout:30000});

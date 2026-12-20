@@ -19,7 +19,25 @@ function restoreExactResultHints(path,source){
   return source.slice(0,offset)+before+source.slice(offset+after.length);
 }
 export const smartStopPaths=[...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json'];
+const exactWorkerReadiness={
+  "path": "tests/pre-alpha-worker-upgrade-ui.mjs",
+  "afterSha256": "36227fcbee2733644c95b482b264408ea7bdde83baaa4b011a66b60bd11501c5",
+  "beforeSha256": "0b8b581b2ced5d42ddd3471b5a8d72637cee801dc323f5e72d50dfe0abcdcc20",
+  "offset": 9003,
+  "before": "        await page.waitForFunction(async({build,generation,other})=>{\n          const registration=await navigator.serviceWorker.getRegistration('./');\n          const controller=navigator.serviceWorker.controller;\n          if(!controller?.scriptURL.endsWith('?v='+build)||controller.state!=='activated'||registration?.active?.state!=='activated'||registration.installing||registration.waiting)return false;\n          const keys=await caches.keys(),prefix='tapcalc-pre-alpha-'+build+'-';\n          // The old controller uses the same URL, so wait for both old\n          // caches to be retired before treating candidate activation as done.\n          return keys.includes(prefix+generation)&&!keys.includes(prefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13'));\n        },{build,generation,other},{timeout:30000});\n",
+  "after": "        // Await asynchronous observations; a Promise is truthy even when it resolves false.\n        const ready=await page.evaluate(async function awaitExactWorkerGeneration({build,generation,other,timeoutMs,pollMs}){\n          let timedOut=false,timer;\n          const cleanupPrefix='tapcalc-pre-alpha-'+build+'-';\n          const deadline=new Promise((_,reject)=>{\n            timer=setTimeout(()=>{\n              timedOut=true;\n              reject(new Error('Exact worker/cache generation did not settle: '+generation));\n            },timeoutMs);\n          });\n          const observe=async()=>{\n            while(!timedOut){\n              const registration=await navigator.serviceWorker.getRegistration('./');\n              const controller=navigator.serviceWorker.controller;\n              if(controller?.scriptURL.endsWith('?v='+build)&&controller.state==='activated'&&registration?.active?.state==='activated'&&!registration.installing&&!registration.waiting){\n                const keys=await caches.keys();\n                if(keys.includes(cleanupPrefix+generation)&&!keys.includes(cleanupPrefix+other)&&(generation!=='smart-stop1'||!keys.includes('tapcalc-pre-alpha-pre-alpha13')))return true;\n              }\n              if(!timedOut)await new Promise(resolve=>setTimeout(resolve,pollMs));\n            }\n          };\n          try{return await Promise.race([observe(),deadline]);}finally{clearTimeout(timer);}\n        },\n        {build,generation,other,timeoutMs:30000,pollMs:50});\n        assert.equal(ready,true,'Candidate worker and exact cache retirement must be verified');\n"
+};
+function restoreExactWorkerReadiness(path,source){
+  const change=exactWorkerReadiness;
+  if(path!==change.path||hash(source)!==change.afterSha256)return source;
+  const {offset,before,after}=change;
+  assert.equal(source.slice(offset,offset+after.length),after,'Exact worker readiness change span: '+path);
+  const restored=source.slice(0,offset)+before+source.slice(offset+after.length);
+  assert.equal(hash(restored),change.beforeSha256,'Worker readiness inverse restores original test: '+path);
+  return restored;
+}
 export function restoreSmartStop(path,source){
+  source=restoreExactWorkerReadiness(path,source);
   const file=plan.files[path];if(!file)return source;
   source=restoreExactResultHints(path,source);
   assert.equal(hash(source),file.afterSha256,'Exact Smart Stop scope: '+path);
