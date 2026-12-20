@@ -7,10 +7,10 @@ const hash=source=>createHash('sha256').update(source).digest('hex');
 // Exact, independently reviewed pre-alpha V.3 presentation-only change.
 // Before the existing Smart Stop assertion, restore only the known after-image.
 const hintsWorkspace={
-  "afterSha256": "6dbbf3d36906004ca5659650cb9b103b0a7907eef6b76cd5efd813ce13ed2120",
-  "offset": 29960,
-  "before": "    if(missing)$('results').insertAdjacentHTML('beforeend','<p class=\"result-hint\">'+(stage==='tap'?'Enter the required measurements for a result. Blank Hot Tap LD uses 0; other empty inputs are not assumed to be zero.':'Enter the measurements for a result. Empty fields are left blank rather than assumed to be zero.')+'</p>');\n",
-  "after": "    if(missing){\n      const guidance=operationWarnings(op,active.sharedState.machineType).filter(w=>w.stage===stage&&w.kind==='missing').map(w=>w.message);\n      $('results').insertAdjacentHTML('beforeend','<p class=\"result-hint\">'+escape(guidance.join(' ')||'Review the '+stages[stage][0]+' input warnings below.')+'</p>');\n    }\n    if(stage==='pipe'&&results.some(([label,value])=>label==='Coupon free'&&!Number.isFinite(value))&&!String(op.state.bcoCutterID??'').trim())$('results').insertAdjacentHTML('beforeend','<p class=\"result-hint\">Coupon free needs Cutter I.D. BCO uses Cutter O.D.; its result stays independent.</p>');\n"
+  "afterSha256": "dbf7b4efc8e65423756f23fff619c4cf0be02e340e430cb93e0c18b624ea2a19",
+  "offset": 29975,
+  "before": "$('results').insertAdjacentHTML('beforeend','<p class=\"result-hint\">'+(stage==='tap'?'Enter the required measurements for a result. Blank Hot Tap LD uses 0; other empty inputs are not assumed to be zero.':'Enter the measurements for a result. Empty fields are left blank rather than assumed to be zero.')+'",
+  "after": "{\n      const stageChecks=operationWarnings(op,active.sharedState.machineType).filter(w=>w.stage===stage);\n      const guidance=stageChecks.filter(w=>w.kind==='missing').map(w=>w.message.replace(/\\.\\.$/,'.'));\n      if(!guidance.length&&stage==='pipe'&&familyStage(op)==='hiStop'){\n        const needs=[];\n        if(!Number.isFinite(pipeOD(op.state)))needs.push('Actual pipe O.D.');\n        if(!String(op.state.bcoPipeID??'').trim())needs.push('Pipe I.D.');\n        if(needs.length)guidance.push(('Enter '+needs.join(', ')+'.').replace(/\\.\\.$/,'.'));\n      }\n      const warningsShown=stageChecks.some(w=>!['info','missing'].includes(w.kind));\n      $('results').insertAdjacentHTML('beforeend','<p class=\"result-hint\">'+escape(guidance.join(' ')||(warningsShown?'Review the '+(STAGE_TITLES[stage]||stages[stage][0])+' input warnings below.':'Enter the measurements for a result. Empty fields are left blank rather than assumed to be zero.'))+'</p>');\n    }\n    if(stage==='pipe'&&results.some(([label,value])=>label==='Coupon free'&&!Number.isFinite(value))&&!String(op.state.bcoCutterID??'').trim())$('results').insertAdjacentHTML('beforeend','<p class=\"result-hint\">Coupon free needs Cutter I.D. BCO uses Cutter O.D.; its result stays independent."
 };
 function restoreExactResultHints(path,source){
   if(path!=='pre-alpha/workspace.mjs'||hash(source)!==hintsWorkspace.afterSha256)return source;
@@ -18,7 +18,7 @@ function restoreExactResultHints(path,source){
   assert.equal(source.slice(offset,offset+after.length),after,'Exact results guidance span: '+path);
   return source.slice(0,offset)+before+source.slice(offset+after.length);
 }
-export const smartStopPaths=[...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json'];
+export const smartStopPaths=[...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json','tests/pre-alpha-missing-input-hints-ui.mjs'];
 const exactWorkerReadiness={
   "path": "tests/pre-alpha-worker-upgrade-ui.mjs",
   "offset": 9011,
@@ -53,9 +53,28 @@ function restoreExactBaselineWorkflow(path,source){
   assert.equal(hash(prior),change.beforeSha256,'Baseline setup inverse restores original workflow: '+path);
   return prior;
 }
+// Exact registration of the missing-input hints UI test in the release check (one added line).
+const exactHintsRegistration={
+  "path": "tests/release-check.mjs",
+  "offset": 2925,
+  "before": "",
+  "after": "issing-input-hints-ui.mjs', { TAPCALC_BROWSER: browser }]);\n    checks.push(['pre-alpha-m",
+  "beforeSha256": "bc78e3735b6e3220c85156eed2bced7c9761465306a6927dafff9d319491d78f",
+  "afterSha256": "25af25cfa8906b5f37692dfe4827140308084da62e34e131eb02df34056f17cb"
+};
+function restoreExactHintsRegistration(path,source){
+  const change=exactHintsRegistration;
+  if(path!==change.path||hash(source)!==change.afterSha256)return source;
+  const {offset,before,after}=change;
+  assert.equal(source.slice(offset,offset+after.length),after,'Exact hints test registration span: '+path);
+  const prior=source.slice(0,offset)+before+source.slice(offset+after.length);
+  assert.equal(hash(prior),change.beforeSha256,'Hints test registration inverse restores original release check: '+path);
+  return prior;
+}
 export function restoreSmartStop(path,source){
   source=restoreExactBaselineWorkflow(path,source);
   source=restoreExactWorkerReadiness(path,source);
+  source=restoreExactHintsRegistration(path,source);
   const file=plan.files[path];if(!file)return source;
   source=restoreExactResultHints(path,source);
   assert.equal(hash(source),file.afterSha256,'Exact Smart Stop scope: '+path);
