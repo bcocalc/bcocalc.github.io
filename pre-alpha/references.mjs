@@ -321,6 +321,14 @@ export function createReferences(root,{getOperation=()=>null}={}) {
     const quick=event.target.closest('[data-ref-decimal]');if(quick){values.decimal=quick.dataset.refDecimal;controls();render();}
     const pageButton=event.target.closest('[data-ref-page]');if(pageButton){page=Number(pageButton.dataset.refPage);render();content.querySelector('.reference-count')?.focus();}
     const tableButton=event.target.closest('[data-ref-table-page]');if(tableButton){tablePages.set(Number(tableButton.dataset.tableIndex),Number(tableButton.dataset.refTablePage));render();content.querySelectorAll('.reference-count')[Number(tableButton.dataset.tableIndex)]?.focus();}
+    const open = event.target.closest('[data-stackup-open]');
+    if (open) {
+      const url = new URL(open.dataset.stackupOpen, import.meta.url).href;
+      const worker = stackupWorkerUrl();
+      import('../stackup-viewer.mjs').then(viewer => viewer.openStackup(open, url, worker))
+        .catch(() => alert('Viewer unavailable. Check your connection and try again.'));
+      return;
+    }
     const trigger=event.target.closest('[data-stackup-preview]');if(trigger)previewStackup(trigger,previews);
   });
   controls();render();return {render};
@@ -335,8 +343,12 @@ function stackupCards(matches,page) {
   page=Math.min(page,Math.max(0,Math.ceil(matches.length/20)-1));
   return '<section class="reference-section"><h3>Machine Stack-Ups</h3><p class="reference-count" role="status" tabindex="-1">'+matches.length+' matching source pages. Showing '+(matches.length?page*20+1:0)+'–'+Math.min((page+1)*20,matches.length)+'.</p>'+pagination(page,matches.length,'data-ref-page')+matches.slice(page*20,page*20+20).map(row=>{
     const source=SUPPLEMENT.stackupSources.find(item=>item.name===row.source),url=source.path+'#page='+row.sourcePage;
-    return '<details class="stackup-card"><summary>'+escape(row.name)+'<small>'+escape(row.source)+' — page '+escape(row.sourcePage)+'</small></summary><p>'+escape(row.type)+' · '+escape(row.range)+'</p><p>'+escape(row.use)+'</p><dl><dt>Extracted dimensions (unlabeled)</dt><dd>'+escape(row.dimensions.join(', ')||'Not listed')+'</dd><dt>Weight text</dt><dd>'+escape(row.weights.join('; ')||'Not listed')+'</dd></dl><p>'+escape(row.notes.join(' '))+'</p><details><summary>Extracted source text</summary><p>'+escape(row.text)+'</p></details><p class="stackup-actions"><a href="'+escape(url)+'" target="_blank" rel="noopener">Open source PDF, page '+row.sourcePage+'</a><button type="button" data-stackup-preview="'+escape(row.id)+'" aria-expanded="false">Preview source page</button></p><div class="stackup-preview" hidden></div></details>';
+    return '<details class="stackup-card"><summary>'+escape(row.name)+'<small>'+escape(row.source)+' — page '+escape(row.sourcePage)+'</small></summary><p>'+escape(row.type)+' · '+escape(row.range)+'</p><p>'+escape(row.use)+'</p><dl><dt>Extracted dimensions (unlabeled)</dt><dd>'+escape(row.dimensions.join(', ')||'Not listed')+'</dd><dt>Weight text</dt><dd>'+escape(row.weights.join('; ')||'Not listed')+'</dd></dl><p>'+escape(row.notes.join(' '))+'</p><details><summary>Extracted source text</summary><p>'+escape(row.text)+'</p></details><p class="stackup-actions"><button type="button" data-stackup-open="'+escape(url)+'">Open source PDF, page '+row.sourcePage+'</button><button type="button" data-stackup-preview="'+escape(row.id)+'" aria-expanded="false">Preview source page</button></p><div class="stackup-preview" hidden></div></details>';
   }).join('')+(matches.length?'':'<p class="result-hint">No matching source page. Do not substitute another equipment model.</p>')+'</section>';
+}
+
+function stackupWorkerUrl() {
+  return new URL('./vendor/pdf.worker.mjs?v=pre-alpha26',import.meta.url).href;
 }
 
 async function previewStackup(trigger,previews) {
@@ -350,7 +362,7 @@ async function previewStackup(trigger,previews) {
   try{
     const pdfjs=await import('../pdf.mjs');if(cancelled)return;
     // Isolate the PDF.js cancellation backport from the shared live/dev worker.
-    pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha26',import.meta.url).href;
+    pdfjs.GlobalWorkerOptions.workerSrc=stackupWorkerUrl();
     loadingTask=pdfjs.getDocument({url:new URL(source.path,import.meta.url).href,isEvalSupported:false});pdf=await loadingTask.promise;if(cancelled)return;
     const page=await pdf.getPage(row.sourcePage);if(cancelled)return;
     const unit=page.getViewport({scale:1}),width=Math.max(240,holder.clientWidth||600),scale=Math.min(2,width/unit.width),viewport=page.getViewport({scale});
