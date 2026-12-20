@@ -18,7 +18,7 @@ for(const [category,filters]of [
   assert.doesNotMatch(JSON.stringify(data),/undefined|\[object Object\]/);
   for(const table of data.tables)for(const row of table.rows)assert.equal(row.length,table.columns.length,table.title);
 }
-assert.equal(referenceTables('stackups').records.length,450);
+assert.equal(referenceTables('stackups').records.length,468);
 for(const source of SUPPLEMENT.stackupSources){const rows=referenceTables('stackups',{source:source.name}).records;assert.ok(rows.length);assert.ok(rows.every(row=>row.source===source.name));assert.match(source.path,/^\.\.\/reference\/stackups\/[^/]+\.pdf$/);}
 assert.equal(referenceTables('manuals').tables[0].rows.length,5);assert.match(referenceTables('manuals').note,/placeholders, not complete inline manuals/);
 for(const rating of ['150','300','400','600'])assert.equal(referenceTables('torque',{rating}).tables[0].rows.length,19);

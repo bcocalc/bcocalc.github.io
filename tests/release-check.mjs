@@ -78,6 +78,8 @@ if (!args.includes('--unit-only')) {
     for (const device of ['phone', 'desktop']) {
       checks.push(['pre-alpha-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser, TAPCALC_WORKER_DEVICE: device }]);
     }
+    checks.push(['legacy-measurements.cjs', { TAPCALC_BROWSER: browser }]);
+    checks.push(['stackup-reader.cjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['legacy-pdf-preview-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['launch-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['launch-worker-upgrade-ui.mjs', { TAPCALC_BROWSER: browser, TAPCALC_LAUNCH_ORIGIN_UNAVAILABLE: '1' }]);

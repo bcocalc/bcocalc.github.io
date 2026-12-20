@@ -1,0 +1,1119 @@
+{
+  "index.html": {
+    "candidate": "1b35683590ed7d49ed3de7116129da0b7da38e81648aac56e3b6e0e70a5284ee",
+    "baseline": "fd2264a9a72b33756704a6d7f15e6b6566a1ca269aaa93284a8592349993f658",
+    "edits": []
+  },
+  "launch.js": {
+    "candidate": "9b7706ea4048c1f9149afc274678e041a2a35cc77060082238ddeb7843507cac",
+    "baseline": "058ab19129a8c0722a90f25bc84b11b533ae01410bb57450247ec4c8867d5aac",
+    "edits": [
+      [
+        100,
+        1,
+        []
+      ],
+      [
+        107,
+        23,
+        [
+          "  check();return waitReady(reg,rootProof,check);"
+        ]
+      ],
+      [
+        141,
+        1,
+        [
+          " const owner=createHandoff({rootURL:root.href,rootVersion:VERSION,appBuild:APP,defaultDestination:DESTINATION,prepareRoot,prepareChild,observeRoot:async()=>rootProof(await navigator.serviceWorker.getRegistration(root.href)),observeChild:async()=>childProof(await navigator.serviceWorker.getRegistration(target.href)),navigate:href=>location.replace(href),reloadEntry:href=>location.replace(href),stopNavigation:()=>window.stop(),onState:state=>{if(retry)retry.disabled=state==='preparing'||state==='navigation-requested';if(messages[state])say(messages[state]);},onFailure:error=>console.error('TapCalc launch preparation failed',error),onDiagnostic:row=>console.error('TapCalc late launch preparation failure',row.error)});"
+        ]
+      ]
+    ]
+  },
+  "manifest.json": {
+    "candidate": "f9957490ecc592d767229f3bd835451b48ffd0aa75015fa6d1ec8eb6c95ca74f",
+    "baseline": "852d0f651c514f753278c55fc940ed744e8eefb3909386d4bc339cffcdfc2a30",
+    "edits": []
+  },
+  "measurement-card.html": {
+    "candidate": "fe3507f783f8cbe71c4332f138bc3967bb70cdf5e6d1c9e5054943ea858cb913",
+    "baseline": "aa15e98310f05aaa172ff805048c30a362b6a27b8649102475640a163d33e521",
+    "edits": [
+      [
+        1887,
+        2,
+        [
+          "<script src=\"stackup-data.js?v=3.0.0-livefix21\"></script>",
+          "<script src=\"measurement.js?v=3.0.0-livefix21\"></script>"
+        ]
+      ]
+    ]
+  },
+  "measurement.js": {
+    "candidate": "4c826463d298089b0b6f9065a45d37ee7c4295268686c7dcbafa28d3d28fafd4",
+    "baseline": "f639e5e5c4a7227503862a5d6a08cf7674fe577d3b0a9554755a2d54e1475d61",
+    "edits": [
+      [
+        239,
+        3,
+        [
+          "    return JSON.parse(localStorage.getItem(\"bcoData\"));"
+        ]
+      ],
+      [
+        539,
+        4,
+        [
+          "  const pipeOD = Number.isFinite(geometry.pipeOD) ? geometry.pipeOD.toFixed(4) : '';",
+          "  const wall = Number.isFinite(geometry.wall) ? geometry.wall.toFixed(4) : '-';",
+          "  if (podEl && pipeOD) podEl.value = pipeOD;",
+          "  if (lsPodEl && pipeOD) lsPodEl.value = pipeOD;"
+        ]
+      ],
+      [
+        546,
+        1,
+        [
+          "  if (pipeId) pipeId.textContent = Number.isFinite(geometry.pipeID) ? geometry.pipeID.toFixed(4) : '-';"
+        ]
+      ],
+      [
+        554,
+        9,
+        [
+          "  if (bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'BCO live update pushed into Hot Tap and Line Stop.';"
+        ]
+      ],
+      [
+        577,
+        2,
+        [
+          "  if (!Number.isFinite(pipeOD) || !Number.isFinite(pipeID) || !Number.isFinite(cutterOD)) {"
+        ]
+      ],
+      [
+        581,
+        1,
+        [
+          "    renderBcoResult({ pipeOD, pipeID, cutterOD, error: 'Enter Pipe I.D. and Cutter O.D.' });",
+          "    if (!silent && bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'Enter Pipe I.D. and Cutter O.D. to calculate BCO.';",
+          "    refreshBcoState();"
+        ]
+      ],
+      [
+        583,
+        2,
+        [
+          "    calcHotTap();",
+          "    calcHtp();",
+          "    calcLineStop();",
+          "    updateSummary();"
+        ]
+      ],
+      [
+        589,
+        0,
+        [
+          "  if (underRoot < 0) {",
+          "    sessionStorage.removeItem('bcoCalculated');",
+          "    localStorage.removeItem('bcoData');",
+          "    renderBcoResult({ pipeOD, pipeID, cutterOD, error: 'Cutter O.D. cannot exceed Pipe I.D.' });",
+          "    if (!silent && bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'Check geometry: Cutter O.D. cannot exceed Pipe I.D.';",
+          "    refreshBcoState();",
+          "    updateBcoDisplays();",
+          "    calcHotTap();",
+          "    calcHtp();",
+          "    calcLineStop();",
+          "    updateSummary();",
+          "    return;",
+          "  }"
+        ]
+      ],
+      [
+        714,
+        1,
+        [
+          "    field.addEventListener('input', () => {",
+          "      if (shouldNormalizeMeasurement(field.value) && Number.isFinite(parseMixedMeasurement(field.value))) {",
+          "        normalizeMeasurementField(field);",
+          "      }",
+          "    });"
+        ]
+      ],
+      [
+        772,
+        1,
+        [
+          "  const value = parseFloat(decimalInputEl.value);"
+        ]
+      ],
+      [
+        778,
+        3,
+        [
+          "  const whole = Math.floor(value);",
+          "  const fractionalPart = value - whole;"
+        ]
+      ],
+      [
+        785,
+        1,
+        [
+          "    decimalToFractionResultEl.textContent = whole ? `${whole}` : '0';"
+        ]
+      ],
+      [
+        790,
+        1,
+        [
+          "    decimalToFractionResultEl.textContent = `${whole + 1}`;"
+        ]
+      ],
+      [
+        804,
+        1,
+        [
+          "  decimalToFractionResultEl.textContent = `${fractionText} (from ${exactText})`;"
+        ]
+      ],
+      [
+        811,
+        2,
+        [
+          "    .replace(/[?\"]/g, '')",
+          "    .replace(/[--]/g, '-')"
+        ]
+      ],
+      [
+        1046,
+        9,
+        []
+      ],
+      [
+        1165,
+        1,
+        []
+      ],
+      [
+        1347,
+        2,
+        [
+          "  const pageNumber = Number.parseInt(row?.sourcePage, 10);",
+          "  if (!row?.source || !Number.isFinite(pageNumber) || pageNumber < 1) return null;"
+        ]
+      ],
+      [
+        1457,
+        7,
+        [
+          "  const page = await pdf.getPage(Math.min(source.pageNumber, pdf.numPages));"
+        ]
+      ],
+      [
+        1596,
+        1,
+        []
+      ],
+      [
+        1599,
+        7,
+        [
+          "    : machineReferenceData"
+        ]
+      ],
+      [
+        1614,
+        2,
+        [
+          "  if (!tokens.every((token) => haystack.includes(token))) return 0;"
+        ]
+      ],
+      [
+        1662,
+        12,
+        [
+          "  const activeKey = machineReferenceSelectEl?.value || getMachineReferenceKey(machineReferenceData[0]);"
+        ]
+      ],
+      [
+        1689,
+        1,
+        [
+          "  if (machineReferenceFilteredData.length) updateMachineReferenceSummary();"
+        ]
+      ],
+      [
+        2304,
+        1,
+        []
+      ],
+      [
+        3571,
+        23,
+        [
+          "  if (!data) {",
+          "    if (rbcoGeomEl) rbcoGeomEl.textContent = \"-\";"
+        ]
+      ],
+      [
+        3596,
+        0,
+        [
+          "",
+          "  if (rbcoGeomEl) rbcoGeomEl.textContent = Number(data.bco || 0).toFixed(4);",
+          "",
+          "  const md = getMeasurementValue(mdEl) || 0;",
+          "  const ldRaw = getMeasurementValue(ldEl) || 0;",
+          "  const sign = signEl?.value || \"+\";",
+          "  const ld = sign === \"-\" ? -ldRaw : ldRaw;",
+          "  const ptc = getMeasurementValue(ptcEl) || 0;",
+          "  const pod = getMeasurementValue(podEl) || geometry.pipeOD || 0;",
+          "  const start = getMeasurementValue(startEl) || 0;",
+          "  const mt = getMeasurementValue(mtEl) || 0;"
+        ]
+      ],
+      [
+        3614,
+        2,
+        [
+          "  const wall = geometry.wall || 0;",
+          "  const ptcLimit = (pod / 2) - wall;"
+        ]
+      ],
+      [
+        3617,
+        1,
+        [
+          "  if (ptcLimit > 0 && ptc > ptcLimit) {"
+        ]
+      ],
+      [
+        3621,
+        1,
+        [
+          "  if (mt && ttd > mt) {"
+        ]
+      ]
+    ]
+  },
+  "pre-alpha/AGENTS.md": {
+    "candidate": "5ed7c48d8c5d3b57fa31c4a302cdf223ff2d290c21d48325f57b84ecabecfeae",
+    "baseline": "e8622272334b2acb71df366cabad8d89b71da39c8cfb6ff9032987e6bda3dc07",
+    "edits": []
+  },
+  "pre-alpha/auxiliary.mjs": {
+    "candidate": "aa92d6a43760d22b3d193d995ed6d99c2f4460e9748a1053b4d1eca9656db03b",
+    "baseline": "1f81bd16ba34d61185c0831743328e0597ef4007a8cb52b2c8e12bed619fb2f9",
+    "edits": []
+  },
+  "pre-alpha/eta-view.mjs": {
+    "candidate": "3520715c8264cc19cd767a2f62d2c52991e3e850e3c46f577b2b88a7947fa46d",
+    "baseline": "f85dbf8996201baff225d40bd4aefbc2dfd6d97a15ce3b58ac1db2169e1a8bb9",
+    "edits": []
+  },
+  "pre-alpha/eta.mjs": {
+    "candidate": "1f4df9ee694270a8dc8ddb3fe65510d93e3ff0694fbc860c6eed294247edbcf9",
+    "baseline": "e37625cfeeff2dd5c063fc66ff5977816603ab1b72f4b9ee2bcdd30e601209ac",
+    "edits": []
+  },
+  "pre-alpha/exports.mjs": {
+    "candidate": "d53ff90ff4e05c5e033bd13e0bac5f33c9a59fe25c7360ac2c00390a6a9c96fc",
+    "baseline": "b116dc6fb951d8fa11341e30a641579b92f7fd56efb2299619ba82bc81a9e7d6",
+    "edits": []
+  },
+  "pre-alpha/families.mjs": {
+    "candidate": "489419ce7a85e9f24e8e00b5d672244d7bf2a7032bdbf38a83c011776d96bdf7",
+    "baseline": "ea0ed9d3d18be0671a596bccc8a47d0b12ed33a6ce382139a6009ee65cffb1fc",
+    "edits": []
+  },
+  "pre-alpha/firebase-config.js": {
+    "candidate": "b73e6dc7e811818adc976aa666229aebc45af79ca24855107b58e90bff144177",
+    "baseline": "42dcf2eca399a01eea50b55572f5fa532351fa2f580a795ad31d80191caf1d08",
+    "edits": []
+  },
+  "pre-alpha/help.mjs": {
+    "candidate": "49d8ce15d07890c357dca001d4ec1b999cd960054b4dd8e438f900e5a6535a4d",
+    "baseline": "d7591e9c241848b6e9025e662a95d7d3b9e2c8e6213ee4e6cbe65e65e95c58b5",
+    "edits": []
+  },
+  "pre-alpha/index.html": {
+    "candidate": "5b270a701b928d4155f08c2c8d8201b816e9c0925a136b85c9c39ec4741822ce",
+    "baseline": "11114fb334cc4b9f541b04c6914549e3257daf5e6e23ff832dd2e76f8f4b9e38",
+    "edits": []
+  },
+  "pre-alpha/measurement-figures.mjs": {
+    "candidate": "2b0e6bddde03dbb26afe75d68724a69e765bbe3890f5e5650008d8b9862e352e",
+    "baseline": "df9f092d002e07fd622f9a842db35bf9af8edbc682f88356c37940d15b97665e",
+    "edits": []
+  },
+  "pre-alpha/measurement-help.mjs": {
+    "candidate": "c6f5a0d6f098553270b35439b32d0e47de3dbfa8b78f48e19b645e7408b55638",
+    "baseline": "722e729265c913bb2856cf1dde16c9d7123d7e8495b3638b893ba305d0542133",
+    "edits": []
+  },
+  "pre-alpha/model.mjs": {
+    "candidate": "2f0854a1186f882a6ce8a4695fdd884fa12be930d0f8b43db760e4b49826742e",
+    "baseline": "0e69664dd55014367f09f970325ea221627250f4271f677049a3ef8c773fcacc",
+    "edits": []
+  },
+  "pre-alpha/modern-envelope.mjs": {
+    "candidate": "76affbce0789db159c999634ca05478b34dbb6032d4689f0b6e08c332fd3eadf",
+    "baseline": "9d339b6fde1682a64f868458340cb4356b16a67e534288363015b4a54e27f0b5",
+    "edits": []
+  },
+  "pre-alpha/modern-saver.mjs": {
+    "candidate": "daf042a26599311b262665c3ef1c05c12e141b1503f72f3b72db517f73e4a343",
+    "baseline": "ae6c8d7a30879559910a8346d52e750dee561d0a650102cefa168cdb5717a536",
+    "edits": []
+  },
+  "pre-alpha/modern-transport.mjs": {
+    "candidate": "4012d84311b90271138165113e7d3a661d3c61d2ec741743f513a34bb6c02931",
+    "baseline": "9df45ab31acbfc42c03ad4e2dc5325d7693761614faf4ca7fe6c2d672a18334b",
+    "edits": []
+  },
+  "pre-alpha/modern-ui.mjs": {
+    "candidate": "762e1ffaf951557586362cb9464f329bebf64e103cfa7cb69673b9747e030080",
+    "baseline": "26c61997db8bf899e4c64e920f6393b9d02e1f5548d03fd44273c6ad4005e94c",
+    "edits": []
+  },
+  "pre-alpha/modern-view.mjs": {
+    "candidate": "47b6f555960181c3448cf2bb02d10645fd4ded11a372aa7187524a5343c52d9a",
+    "baseline": "57d3e57ddc34d003d250a474b8766d049d8fe997e71167b3ecfa7c7d3a04d726",
+    "edits": []
+  },
+  "pre-alpha/pivot-head-5014.mjs": {
+    "candidate": "472f9930ff5b50e3729b0fda0da5f8f45aac7fd1438c7852b7619b38d6cbfa0f",
+    "baseline": "473916ee92643f423e605bec7625ca19f9d12b36fcfa361ffbfff97102d39e54",
+    "edits": []
+  },
+  "pre-alpha/pivot-setup-view.mjs": {
+    "candidate": "215ecb7414cd626d7478a2dfa7019e93a0b16363deee6140047123a92f8f65ef",
+    "baseline": "2712881f4f48d208fdfa7c38e1d9a846c613e4944ebbc6c35ed17d18ac78a31c",
+    "edits": []
+  },
+  "pre-alpha/presentation.mjs": {
+    "candidate": "b8ccff3adf038b5cd5220a38fc08322877ca76aa60ff2cd73b32d91cf38396d0",
+    "baseline": "13975721ffd32ae55c8dfda1d97fc7faebea3aa38175d6238fe2dbff3e3e65ce",
+    "edits": []
+  },
+  "pre-alpha/reference-helpers.mjs": {
+    "candidate": "dbe8321cec7679557d5a9ca683f3555c15ce5b071ff8c1f0219ca00dfa230a3e",
+    "baseline": "6c59fab79a9ff8747364c58ed8905116ee025057a7ad80462736b80b62581420",
+    "edits": []
+  },
+  "pre-alpha/reference-supplement-data.mjs": {
+    "candidate": "e4497c8d6bb82eebe481f6bd3d30618e5c92b10c7a5bc5b05cf306a795523b89",
+    "baseline": "3d76b2bf48c15088861fe91d92ac14a09dc8c2c9e715280119cb614c38a0ca52",
+    "edits": [
+      [
+        1,
+        1,
+        []
+      ],
+      [
+        19,
+        13,
+        []
+      ],
+      [
+        174,
+        1,
+        [
+          "      \"name\": \"1\\\" 300#/600# HOT TAP 18\\\" 1 P-100\","
+        ]
+      ],
+      [
+        198,
+        1,
+        [
+          "      \"text\": \"22\\\" 47\\\" .75\\\" HEX DRIVE 2.38\\\" 3\\\" TOP VIEW IP-100 HOUSING AND TWIST BIT WEIGHT ~ 20 LBS 18\\\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 18\\\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 18\\\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 1\\\" 300#/600# HOT TAP 18\\\" 1 P-100 NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE.\""
+        ]
+      ],
+      [
+        258,
+        1,
+        [
+          "      \"name\": \"1\\\" THREADED HOT TAP 12\\\" 1 P-100\","
+        ]
+      ],
+      [
+        282,
+        1,
+        [
+          "      \"text\": \"15\\\" 35\\\" .75\\\" HEX DRIVE 2.38\\\" 3\\\" 1\\\" THREADED HOT TAP 12\\\" 1 P-100 12\\\" IP-100 TAPPING MACHINE WEIGHT ~ 34 LBS IP-100 HOUSING AND TWIST BIT WEIGHT ~ 15 LBS TOP VIEW NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE.\""
+        ]
+      ],
+      [
+        1700,
+        13,
+        []
+      ],
+      [
+        2134,
+        13,
+        []
+      ],
+      [
+        2645,
+        13,
+        []
+      ],
+      [
+        3239,
+        13,
+        []
+      ],
+      [
+        4085,
+        13,
+        []
+      ],
+      [
+        5024,
+        13,
+        []
+      ],
+      [
+        5808,
+        13,
+        []
+      ],
+      [
+        6714,
+        13,
+        []
+      ],
+      [
+        7473,
+        13,
+        []
+      ],
+      [
+        8454,
+        2,
+        [
+          "        \"4 1/2\\\"\""
+        ]
+      ],
+      [
+        8465,
+        52,
+        []
+      ],
+      [
+        8613,
+        26,
+        []
+      ],
+      [
+        8647,
+        0,
+        [
+          "        \"0 \\\"\",",
+          "        \"0.005\\\"\","
+        ]
+      ],
+      [
+        8652,
+        1,
+        [
+          "        \"1/4\\\"\""
+        ]
+      ],
+      [
+        8666,
+        1,
+        [
+          "      \"range\": \"23\\\", 2\\\", 3\\\", 4\\\"\","
+        ]
+      ],
+      [
+        8672,
+        0,
+        [
+          "        \"1/2\\\"\","
+        ]
+      ],
+      [
+        8673,
+        5,
+        [
+          "        \"3/4\\\"\",",
+          "        \"24/16 \\\"\",",
+          "        \"0.005\\\"\""
+        ]
+      ],
+      [
+        8696,
+        0,
+        [
+          "        \"0.005\\\"\","
+        ]
+      ],
+      [
+        8697,
+        3,
+        [
+          "        \"1/2\\\"\",",
+          "        \"1/4\\\"\",",
+          "        \"3\\\"\""
+        ]
+      ],
+      [
+        8708,
+        26,
+        []
+      ],
+      [
+        8823,
+        2,
+        [
+          "        \"3.850\\\"\""
+        ]
+      ],
+      [
+        9173,
+        2,
+        [
+          "        \"3.850\\\"\""
+        ]
+      ],
+      [
+        9215,
+        0,
+        [
+          "        \"1/2\\\"\","
+        ]
+      ],
+      [
+        9220,
+        3,
+        [
+          "        \"7.5\\\"\""
+        ]
+      ],
+      [
+        9267,
+        3,
+        [
+          "        \"1/4\\\"\",",
+          "        \"7.5\\\"\""
+        ]
+      ],
+      [
+        9471,
+        1,
+        [
+          "      \"range\": \"48\\\", 3\\\", 12\\\", 6\\\" | 1000 psi, 900 psi\","
+        ]
+      ],
+      [
+        9513,
+        2,
+        [
+          "        \"0.210\\\"\""
+        ]
+      ],
+      [
+        10489,
+        2,
+        [
+          "        \"4.270\\\"\""
+        ]
+      ],
+      [
+        11479,
+        3,
+        [
+          "        \"4.600\\\"\""
+        ]
+      ],
+      [
+        11730,
+        3,
+        [
+          "        \"4.600\\\"\""
+        ]
+      ],
+      [
+        11927,
+        3,
+        [
+          "        \"4.600\\\"\""
+        ]
+      ],
+      [
+        12158,
+        1,
+        [
+          "        \"1/2\\\"\""
+        ]
+      ],
+      [
+        12184,
+        2,
+        [
+          "        \"3/4\\\"\""
+        ]
+      ],
+      [
+        12356,
+        1,
+        [
+          "        \"1/2\\\"\""
+        ]
+      ],
+      [
+        12379,
+        2,
+        [
+          "        \"2\\\"\""
+        ]
+      ],
+      [
+        12523,
+        1,
+        [
+          "        \"1/2\\\"\""
+        ]
+      ],
+      [
+        12549,
+        2,
+        [
+          "        \"3/4\\\"\""
+        ]
+      ]
+    ]
+  },
+  "pre-alpha/references.mjs": {
+    "candidate": "748d002c558831eab6aeb9eb17f12d5bd01aee93a0358f925fe9fe8bc7aa57a6",
+    "baseline": "9b0c6476489b28cc038f6a84aacc9b9f9d52cfb86d9fe0bea07bd802c558340e",
+    "edits": [
+      [
+        199,
+        1,
+        [
+          "    required=values.type||values.source?'':'Choose an equipment family or source document, or search all 450 source pages. Extracted dimensions are not used as size selectors because their labels are unverified.';"
+        ]
+      ],
+      [
+        207,
+        7,
+        [
+          "  if(data.records)data.records=data.records.filter(row=>[row.name,row.type,row.range,row.source,row.sourcePage,...row.dimensions,...row.weights,...row.notes,row.text].join(' ').toLowerCase().includes(needle));"
+        ]
+      ],
+      [
+        329,
+        8,
+        []
+      ],
+      [
+        351,
+        1,
+        [
+          "    return '<details class=\"stackup-card\"><summary>'+escape(row.name)+'<small>'+escape(row.source)+' — page '+escape(row.sourcePage)+'</small></summary><p>'+escape(row.type)+' · '+escape(row.range)+'</p><p>'+escape(row.use)+'</p><dl><dt>Extracted dimensions (unlabeled)</dt><dd>'+escape(row.dimensions.join(', ')||'Not listed')+'</dd><dt>Weight text</dt><dd>'+escape(row.weights.join('; ')||'Not listed')+'</dd></dl><p>'+escape(row.notes.join(' '))+'</p><details><summary>Extracted source text</summary><p>'+escape(row.text)+'</p></details><p class=\"stackup-actions\"><a href=\"'+escape(url)+'\" target=\"_blank\" rel=\"noopener\">Open source PDF, page '+row.sourcePage+'</a><button type=\"button\" data-stackup-preview=\"'+escape(row.id)+'\" aria-expanded=\"false\">Preview source page</button></p><div class=\"stackup-preview\" hidden></div></details>';"
+        ]
+      ]
+    ]
+  },
+  "pre-alpha/review.mjs": {
+    "candidate": "f29214a76547a5100a6954b80e6c013a9daadfbf08e4ee7e1e8def2ceda8eb6d",
+    "baseline": "1c121372fb889d12203b4846a58121fb1298980425a5fbaaea57025cd2052ccc",
+    "edits": []
+  },
+  "pre-alpha/service-worker.js": {
+    "candidate": "82a81c6eab1b23e6c182273cbdc3ddd4f9929b3f1e1905586b463a05315a27ed",
+    "baseline": "32405b46e9e3f02589c0077a2be813835b8295b8fdfc30b4e59eb270af292b59",
+    "edits": []
+  },
+  "pre-alpha/shared-library.mjs": {
+    "candidate": "e8215959eeb7e3910620aa3b6283f93c60fcbca84aafc3ce20ed0ca6e5c073ef",
+    "baseline": "633378468bc158470cb1adeed49dad7974a225dd6e090050286af12c15b73aee",
+    "edits": []
+  },
+  "pre-alpha/shared-save.mjs": {
+    "candidate": "4346b5a2b39a319c312394bfff4a9d1a09ed2cb1354825d534334f9de7c9011a",
+    "baseline": "7412b7a0e3bf4ebb9d04333b37655c41ceb90d517bccd1e8af76c32000570dc0",
+    "edits": []
+  },
+  "pre-alpha/worksheet-draft-ui.mjs": {
+    "candidate": "9d740bc841c04cfd26a44e60c68635bfbc137f720b9825f68845566067eacac7",
+    "baseline": "3f347b9cfe3db32e453119eb5a98be9b1abea6155defbdf8890e3ce7aac73e90",
+    "edits": []
+  },
+  "pre-alpha/worksheet-draft.html": {
+    "candidate": "c07b37b88095e7785711a217088c2d0f91dbfc25a3f335454436aa4b2d432d3a",
+    "baseline": "76fbc2ae2034cf0c40616a3a02eb6cd5f870eeead697f13ce6cbce792ad6d556",
+    "edits": []
+  },
+  "pre-alpha/worksheet-draft.mjs": {
+    "candidate": "bb590a370ba18f11e101ea4a00a2e1abe80b5844ece5e9d62e0eaf48dfacbca5",
+    "baseline": "ac4f57043eacdcba8847af3c7dfd2649accef7b140ad1ec834e98df912f7f0da",
+    "edits": []
+  },
+  "pre-alpha/workspace-store.mjs": {
+    "candidate": "1043a61245fba933d7316e5d226184ecc04f05fb2a846ab5c8c68dfd927af0a3",
+    "baseline": "c23c6b02137000fcdc6cc56f3897159691c45b31c62adf645a9f0d7f32b7ab9d",
+    "edits": []
+  },
+  "pre-alpha/workspace.mjs": {
+    "candidate": "e2337b684b9f56416eec66159a0255b7b8afc7a6b00f04070f5f6f6477b3b452",
+    "baseline": "b08106746b546d6f0d12d75b54f81f0bda7e9b7b49347c8417df8dc06f48ff26",
+    "edits": []
+  },
+  "service-worker.js": {
+    "candidate": "2555e6e0cf317f2993ffb7e24cbfe0a0ae5a3dc9e1ff688d7aa4e4d49ab7ca52",
+    "baseline": "9fcaab18f031d886391fb246ee8d48de340cae5637d0ae533e6b122887e91729",
+    "edits": [
+      [
+        12,
+        1,
+        [
+          "  './measurement.js?v=3.0.0-livefix21',"
+        ]
+      ],
+      [
+        33,
+        1,
+        [
+          "  './stackup-data.js?v=3.0.0-livefix21',"
+        ]
+      ],
+      [
+        39,
+        1,
+        [
+          "const CRITICAL = ['./','./index.html','./manifest.json','./launch.js?v='+LAUNCH_VERSION,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];"
+        ]
+      ]
+    ]
+  },
+  "stackup-data.js": {
+    "candidate": "f398be0d604ee5c342b788d4d652f118429afb2f091f0ef50145ed1fd2cb72cb",
+    "added": true
+  },
+  "stackup-viewer.css": {
+    "candidate": "f4ed7760b8ab00770dd7bd0b2199701c458d5ec19303713835d3644f08c4ffcd",
+    "added": true
+  },
+  "stackup-viewer.mjs": {
+    "candidate": "65aa89ec2b31bfc60f60f0b831ab6071570307cc42c85765ea5008118796bc64",
+    "added": true
+  },
+  "tests/controlled-handoff-dom.mjs": {
+    "candidate": "8cf6a7b755e9b1b0fc4c87d65fba0a2b856f2eb19ef1b7e3df9eb2d3331bd101",
+    "baseline": "1a8c7a4716b370dfb493555ec148d05ade4cac39ffd4097a49b0491a2477921e",
+    "edits": [
+      [
+        6,
+        1,
+        [
+          "async function fixture({unsupported=false,throwNavigation=false}={}){"
+        ]
+      ],
+      [
+        11,
+        11,
+        [
+          " const sandbox={URL,MessageChannel,console:{error:(...args)=>failures.push(args)},navigator:unsupported?{}:{serviceWorker:sw},matchMedia:()=>({matches:false}),location:{href:'https://fixture.invalid/',replace:href=>{requests.push(href);if(throwNavigation)throw Error('Synthetic navigation rejected');}},document:{currentScript:{src:'https://fixture.invalid/launch.js'},getElementById:id=>controls.get(id)},window:{stop:()=>stopped++,addEventListener:(name,fn)=>events[name]=fn},setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);if(ms===20000)deadlines.add(id);return id;},clearTimeout:id=>{deadlines.delete(id);clearTimeout(id);}};"
+        ]
+      ],
+      [
+        40,
+        19,
+        []
+      ]
+    ]
+  },
+  "tests/controlled-handoff.mjs": {
+    "candidate": "754566a539ce241bdc3a8d064dca867e3713795172711fd154f841f0bd3d892e",
+    "baseline": "21b0e186f5ba6f2ddd8aab0800e2ec5564e3374178dfbc47509158f4c9baf252",
+    "edits": []
+  },
+  "tests/controlled-rollback-test.mjs": {
+    "candidate": "16d4b5a70e128689da7314555edfeba34cb4f7c885f7d428d7b85ce3b8af4dfb",
+    "baseline": "b3dbb32cad8c7f1c925e7cece92f00bd7ad63e5a091bff891b5536602a8cd2c0",
+    "edits": []
+  },
+  "tests/controlled-rollback.mjs": {
+    "candidate": "5509c2f333be49250d9f9b1d024ef8574357076c3b265da429bcbb84f4e288dd",
+    "baseline": "47ebe75b82f68351f61013b3eca3347f0f86e337c77afd39a72c66ac5a03fb05",
+    "edits": []
+  },
+  "tests/launch-branding-ui.mjs": {
+    "candidate": "a259a03fbf4c6617d3648f15565401ff6901145affa3aa031aaab501c76b52eb",
+    "baseline": "1b1fad6e1f589587c6d0bc0c5bf9d398f1b914a00033c2cded91ad04a795a502",
+    "edits": []
+  },
+  "tests/launch-branding.mjs": {
+    "candidate": "ba543df46d90bccb1525bb89e624f8fb11a58c148acc6e7bfe1ee50eb54a6927",
+    "baseline": "fa9ab1e6c17714f6aa168574d550ad23792e802ca04c3c907c376cffa570ab4a",
+    "edits": []
+  },
+  "tests/launch-readiness.mjs": {
+    "candidate": "a2b1775950fdba462a92c54190d5e1b0b9a677154baca1c75d0fa99a0cdcb079",
+    "baseline": "98d20064b2b082ab7f0bc4d04afb9fee0dddbe8da9acd22e58ab5ab43edaac21",
+    "edits": []
+  },
+  "tests/launch-worker-upgrade-ui.mjs": {
+    "candidate": "db7484d5ee4c78fe2ad30373b30012bee36d23baeef527c88ddf8ae2dc66a084",
+    "baseline": "04dd13310f66862740430b6925043055208f457171f309e66f3b2f088dc9bd30",
+    "edits": []
+  },
+  "tests/legacy-measurement-refresh.mjs": {
+    "candidate": "92486e4f22599f43fd651b39666b93307de468e330ee346fb92f12a0e9e97a4c",
+    "baseline": "a7fde85b2080600ff0381779c576726cf2a485b53c34bc35607c578320c8ca3d",
+    "edits": [
+      [
+        0,
+        1,
+        []
+      ],
+      [
+        70,
+        3,
+        [
+          "const priorNormalization=normalization.replace('  if (window.__tapcalcWorkflowRefreshActive) return;\\n','');"
+        ]
+      ]
+    ]
+  },
+  "tests/legacy-measurements.cjs": {
+    "candidate": "38640499dcff9ee04856eb972985940bf9774119176eaa101cff0074b480ba60",
+    "added": true
+  },
+  "tests/pre-alpha-actual-pop-ui.mjs": {
+    "candidate": "8319455865dd990d40a477b56de76944594143f7d70e0274435c334215f999d9",
+    "baseline": "5aeb27909218d3e263ce305f8db0d313cadf646122f2e9edc4c38e266c7c1338",
+    "edits": []
+  },
+  "tests/pre-alpha-fractions-ui.mjs": {
+    "candidate": "c96e28ebbddb0204ed22697aa0def12dc12167ead80bd2c02dd87f6746892f70",
+    "baseline": "f92b7a50d2eddb9e0ae3988e3bda7e56fdadee8eb518db2c12781b5d441d8666",
+    "edits": []
+  },
+  "tests/pre-alpha-fractions.mjs": {
+    "candidate": "ceb956bdf705544bb3a957dce77ee44fe19d2af2817817061ff24e26fc8ce1f6",
+    "baseline": "061e987603857dac7301b35903c11471474004a585f231d846e2737f011d35d4",
+    "edits": []
+  },
+  "tests/pre-alpha-mco-ui.mjs": {
+    "candidate": "cafb5499022308ab9249d17b5adb778c3706375d1eb1329afccee792673bcc16",
+    "baseline": "2c3ab328eb3c7076d7e754f2f01cc79d0035c700349548305705ec4982bf050e",
+    "edits": []
+  },
+  "tests/pre-alpha-mco.mjs": {
+    "candidate": "45207a3fda87d64c1e6beb74d3f71789f1ea4fbd4fb849d5d69e707a2661b864",
+    "baseline": "5ab5983405df098e21ed01481f88cc4b824c777f510665d3c56ff14e4a76957c",
+    "edits": [
+      [
+        0,
+        1,
+        []
+      ],
+      [
+        14,
+        4,
+        [
+          "const source=readFileSync(new URL('../measurement.js',import.meta.url),'utf8');"
+        ]
+      ],
+      [
+        24,
+        6,
+        []
+      ],
+      [
+        31,
+        1,
+        []
+      ]
+    ]
+  },
+  "tests/pre-alpha-measurement-figures.mjs": {
+    "candidate": "7a079c0fa0a8a568e51b421104fa6e71ac82a7fad1f8e191b9e98287401648c1",
+    "baseline": "8e69d3215f0e7cd82acd80365f30a3c8af96984da88902878dba5cc7bafe14c5",
+    "edits": []
+  },
+  "tests/pre-alpha-measurement-help-ui.mjs": {
+    "candidate": "1779222e1677d925c49511f108db3a9f1838e9d2ae89457ccd95266720e7ebaf",
+    "baseline": "96b01111eb53ceaeb57eff729683ff0f1ff9f38ee12de34085093b347f76c7e9",
+    "edits": []
+  },
+  "tests/pre-alpha-measurement-help.mjs": {
+    "candidate": "b40bfc2ce0a9b44dc54fa358753640308306d129efc674eeec01d2b060b9efcd",
+    "baseline": "7a1b77ec4100eddb8eb1ddecb056c4fe50d5da72192fb030d025012cfa4a1312",
+    "edits": []
+  },
+  "tests/pre-alpha-missing-input-hints-ui.mjs": {
+    "candidate": "3bc67080262d1f23e7fb15bcffe63265afc0467c640c2d58bd9db6802a7e681f",
+    "baseline": "1937f1c58a4625b5e70ae3b307f66d550a9d7c9e8d93711a8ce958be859af7c5",
+    "edits": []
+  },
+  "tests/pre-alpha-mobile-nav-pop-ui.mjs": {
+    "candidate": "aa6e0ac17468c594d5db1cf62829738441d9439465fb832b6e85bb260f0f3fdf",
+    "baseline": "802148fff14c98380bdb50598aa2465a969fcca41ac34c49f962bc875f143cff",
+    "edits": []
+  },
+  "tests/pre-alpha-operation-rename-ui.mjs": {
+    "candidate": "bc5df574fe6eecb2b37ae02d8e39c1a847a94906e43791879b07224b00661d4f",
+    "baseline": "59b779105dae9dfab6407070bf41ab11d4aa6bfdde82059687e5a4572d41ddb7",
+    "edits": []
+  },
+  "tests/pre-alpha-original-figures-ui.mjs": {
+    "candidate": "83c19be8c0071ef319023cc65debbe451a2547419a3ad4dba28ac458a5541104",
+    "baseline": "2949e849bb2a912f825e14e1a0ac1e8085ec52585136cb311949d4cb866ef5c7",
+    "edits": []
+  },
+  "tests/pre-alpha-pdf-cancellation.mjs": {
+    "candidate": "858d30dfa1798dcedf47782dbf3bf96da83da7e4ad2776eb2b4de84275f84f5c",
+    "baseline": "86bcbb44ee2035c9a1761ab4b7c6137e07a0d7a1accaa043d3387d2231afa919",
+    "edits": []
+  },
+  "tests/pre-alpha-pdf-worker-ui.mjs": {
+    "candidate": "121cc43277f6be16ada0c854d730fb27bcdae2fab15323cb1dbe4226ee1a5989",
+    "baseline": "9567a773b9ccbdab5e35052f95f86fef174d6395893f1a099322ee44e15b100f",
+    "edits": []
+  },
+  "tests/pre-alpha-pivot-setup.mjs": {
+    "candidate": "f856d7f4539e873a4f2712b6c85491422addb1b036ed41eb76ffc3dad3418f50",
+    "baseline": "87a6d653c9ed0da11b4430988d69bddc9bf12a05dff830d2ce94df3285111da6",
+    "edits": [
+      [
+        66,
+        1,
+        [
+          "eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+28,'pre-alpha'+26)).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');"
+        ]
+      ]
+    ]
+  },
+  "tests/pre-alpha-reference-migration-ui.mjs": {
+    "candidate": "a92d286209bd711b512f38addb34ca9a8dba77b509b9a102fadf86ccfa323613",
+    "baseline": "b7ebdf20e1f9dfaca719a662c39d29722a4f439659f3ea12e23c7053698ee2b7",
+    "edits": [
+      [
+        34,
+        1,
+        [
+          "  await category('stackups');assert.match(await text(),/search all 450 source pages/);assert.equal(await page.locator('.stackup-card').count(),0);"
+        ]
+      ],
+      [
+        36,
+        1,
+        [
+          "  await activate(page.locator('.stackup-card > summary').first());assert.match(await page.locator('.stackup-card a').first().getAttribute('href'),/^\\.\\.\\/reference\\/stackups\\/HTP%20Stackups\\.pdf#page=\\d+$/);"
+        ]
+      ]
+    ]
+  },
+  "tests/pre-alpha-reference-migration.mjs": {
+    "candidate": "7afd85088ce2b529cddef90505255d268112df793bc607b7f10954c63e344822",
+    "baseline": "2d3f69c01ee0cbed97712ea83d02a602fcb501bf2ab1cd53f98331575ba882ca",
+    "edits": [
+      [
+        20,
+        1,
+        [
+          "assert.equal(referenceTables('stackups').records.length,450);"
+        ]
+      ]
+    ]
+  },
+  "tests/pre-alpha-reference-supplement.mjs": {
+    "candidate": "b57aeef455783efc2456994ae78fd0c994a424bd919ee1d8d843b96a921e685c",
+    "baseline": "1ac5575617c784b489ce0c1a711ff536f97e9159dbe489aaffb10f2e488be64c",
+    "edits": [
+      [
+        18,
+        1,
+        [
+          "check('450 stack-up records retain every original value and OCR annotation',()=>{"
+        ]
+      ],
+      [
+        21,
+        2,
+        [
+          "  assert.equal(data.stackups.length,450);",
+          "  assert.equal(new Set(data.stackups.map(row=>row.id)).size,450);"
+        ]
+      ]
+    ]
+  },
+  "tests/pre-alpha-release-identity.mjs": {
+    "candidate": "ddfa020aabfac97fd15b496fdb01dd52950d65640cedeb1e76a5b5dcd65434d1",
+    "baseline": "b2d920724d6e4508d537391ee623b2b646f115097d7eefc25864fd19cbb26833",
+    "edits": []
+  },
+  "tests/pre-alpha-rod-mco.mjs": {
+    "candidate": "c28008f44d7f12e4ac3576b49c7f1e7b9422e8f300b890e53b84edf689a5052d",
+    "baseline": "bb820de5c77cf4f27e49e0df072a9589586bd7d0a2c879fe895ddfd8f7424bfe",
+    "edits": [
+      [
+        0,
+        1,
+        []
+      ],
+      [
+        10,
+        4,
+        [
+          "const source=readFileSync(new URL('../measurement.js',import.meta.url),'utf8');"
+        ]
+      ],
+      [
+        20,
+        9,
+        [
+          "  vm.runInContext(calc+'\\ncalcHotTap();',context);return elements.rmcoEl.textContent;"
+        ]
+      ]
+    ]
+  },
+  "tests/pre-alpha-smart-stop-ui.mjs": {
+    "candidate": "a9fbafcca272af52e53d1f303c539f156822f8e0dc3edba76a2425695d81becc",
+    "baseline": "afc9e4884a1ec22a05219a65aa851f35bceb451086310fda60236a7eec05b6da",
+    "edits": []
+  },
+  "tests/pre-alpha-worksheet-deferred-ui.mjs": {
+    "candidate": "3be175d7ca7009e7e30024ac43ac830e122650bf77f39e4f581d7349453bd4e8",
+    "baseline": "950314d9a7adee798c9230372103d8dd20627331254fc687b4d2ed4b4c907de4",
+    "edits": []
+  },
+  "tests/pre-alpha-worksheet-ui.mjs": {
+    "candidate": "060860b05b511cb623ba18aadedcb236907323be657056ab1512aec2eeccf8ef",
+    "baseline": "05db382fea76079309fa499827b76cafadd8cdfb090eee9439f2cd02ddc18520",
+    "edits": []
+  },
+  "tests/release-check.mjs": {
+    "candidate": "88afa3fe641901884ee2ed87048e4e2176c8cdb6c4ed8db117d8f395e460e377",
+    "baseline": "39ad47aab407bf9a8c8df03ad728c4dc8fdb7a6e682b8f8857ffb6c64d387425",
+    "edits": [
+      [
+        80,
+        2,
+        []
+      ]
+    ]
+  },
+  "tests/root-partial-cache.mjs": {
+    "candidate": "5f6ee7c396cf73af6528c526035fd2ff20d2fbdbe2b857bea433c3c1069e44a2",
+    "baseline": "145b9e861fcef4859f670e1973a902488e29d0f6cdf031e187acb9fcdb95baff",
+    "edits": [
+      [
+        4,
+        1,
+        [
+          "const critical=['./','./index.html','./manifest.json','./launch.js?v='+version,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];"
+        ]
+      ]
+    ]
+  },
+  "tests/stackup-reader.cjs": {
+    "candidate": "110bc9db46fa1027c88ffb0781d6c3cb7dea2836ab8cdc77efcd924450fee3ba",
+    "added": true
+  }
+}

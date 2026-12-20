@@ -1,4 +1,4 @@
-const LAUNCH_VERSION = 'launch-pre-alpha28-2';
+const LAUNCH_VERSION = 'launch-pre-alpha29-2';
 const CACHE_NAME = 'tapcalc-cache-3.0.0-livefix21-' + LAUNCH_VERSION;
 const CACHE_PREFIX = 'tapcalc-cache-';
 // A partial root cache must never masquerade as a complete legacy shell.
@@ -10,7 +10,7 @@ const ASSETS = [
   './launch.js?v=' + LAUNCH_VERSION,
   './measurement-card.html',
   './styles.css?v=3.0.0-livefix21',
-  './measurement.js?v=3.0.0-livefix21',
+  './measurement.js?v=3.0.0-livefix21-b29',
   './reference/cutter-sizes.js?v=3.0.0-livefix21',
   './reference/cutter-sizes.css?v=3.0.0-livefix21',
   './cloud-sync.js?v=3.0.0-livefix21',
@@ -31,13 +31,13 @@ const ASSETS = [
   './overlays/tapcalc-mobile-reliability.js?v=3.0.0-livefix21',
   './pdf.mjs?v=3.0.0-livefix21',
   './pdf.worker.mjs?v=3.0.0-livefix21',
-  './stackup-data.js?v=3.0.0-livefix21',
+  './stackup-data.js?v=3.0.0-livefix21-b29',
   './manifest.json',
   './firebase-config.js?v=3.0.0-livefix21',
   './team-logo.png'
 ];
 
-const CRITICAL = ['./','./index.html','./manifest.json','./launch.js?v='+LAUNCH_VERSION,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];
+const CRITICAL = ['./','./index.html','./manifest.json','./launch.js?v='+LAUNCH_VERSION,'./measurement-card.html','./styles.css?v=3.0.0-livefix21','./measurement.js?v=3.0.0-livefix21-b29','./firebase-config.js?v=3.0.0-livefix21','./cloud-sync.js?v=3.0.0-livefix21'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

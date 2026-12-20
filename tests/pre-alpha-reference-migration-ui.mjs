@@ -32,9 +32,9 @@ export async function runReferenceMigrationChecks(page,activate){
   await select('rating','400');assert.match(await text(),/Contact Engineering/);
   await category('papergaskets');await select('size','4');for(const rating of ['150','300','400','600','900']){await select('rating',rating);assert.equal(await page.locator('#reference-content tbody tr').count(),1);assert.match(await text(),/10,000 psi/);}
   await category('manuals');assert.equal(await page.locator('#reference-content tbody tr').count(),5);assert.match(await text(),/placeholders, not complete inline manuals/);
-  await category('stackups');assert.match(await text(),/search all 450 source pages/);assert.equal(await page.locator('.stackup-card').count(),0);
+  await category('stackups');assert.match(await text(),/search all 468 source pages/);assert.equal(await page.locator('.stackup-card').count(),0);
   await select('source','HTP Stackups.pdf');assert.ok(await page.locator('.stackup-card').count()>0);
-  await activate(page.locator('.stackup-card > summary').first());assert.match(await page.locator('.stackup-card a').first().getAttribute('href'),/^\.\.\/reference\/stackups\/HTP%20Stackups\.pdf#page=\d+$/);
+  await activate(page.locator('.stackup-card > summary').first());assert.match(await page.locator('.stackup-card [data-stackup-open]').first().getAttribute('data-stackup-open'),/^\.\.\/reference\/stackups\/HTP%20Stackups\.pdf#page=\d+$/);
   const preview=page.locator('.stackup-card').first().locator('[data-stackup-preview]');
   const cancelLoading=cancel=>cancelPendingPdf(page,()=>activate(preview),cancel,page.locator('.stackup-card').first().locator('.stackup-preview'));
   await activate(preview);await page.locator('.stackup-preview[data-preview-state="ready"] canvas').waitFor({state:'visible',timeout:30000});

@@ -1,10 +1,10 @@
-import {DATA} from './reference-data.mjs?v=pre-alpha28';
-import {number,geometry} from './model.mjs?v=pre-alpha28';
-import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha28';
-import {SUPPLEMENT} from './reference-supplement-data.mjs?v=pre-alpha28';
-import {helperFields,helperReference,FOLDING_NOTES,UWIRE_NOTES} from './reference-helpers.mjs?v=pre-alpha28';
-import {pivotSetupFields,pivotSetupReference,PIVOT_5014_NOTES,PIVOT_5014_SOURCE} from './pivot-head-5014.mjs?v=pre-alpha28';
-import {renderPivotSetup,pivotSetupSummary} from './pivot-setup-view.mjs?v=pre-alpha28';
+import {DATA} from './reference-data.mjs?v=pre-alpha29';
+import {number,geometry} from './model.mjs?v=pre-alpha29';
+import {TRUE_OD} from './pipe-data.mjs?v=pre-alpha29';
+import {SUPPLEMENT} from './reference-supplement-data.mjs?v=pre-alpha29';
+import {helperFields,helperReference,FOLDING_NOTES,UWIRE_NOTES} from './reference-helpers.mjs?v=pre-alpha29';
+import {pivotSetupFields,pivotSetupReference,PIVOT_5014_NOTES,PIVOT_5014_SOURCE} from './pivot-head-5014.mjs?v=pre-alpha29';
+import {renderPivotSetup,pivotSetupSummary} from './pivot-setup-view.mjs?v=pre-alpha29';
 const fieldChecklistNote=SUPPLEMENT.fieldChecklistNote.replace('this pre-alpha study','this workspace').replace('pre-alpha edits','working-copy edits');
 const stopMathNote=SUPPLEMENT.stopMathNote.replace('the pre-alpha general','the general');
 
@@ -197,7 +197,7 @@ export function referenceView(category,values={},query='') {
   }
   if(category==='stackups'){
     data.records=data.records.filter(row=>!values.type||row.type===values.type);
-    required=values.type||values.source?'':'Choose an equipment family or source document, or search all 450 source pages. Extracted dimensions are not used as size selectors because their labels are unverified.';
+    required=values.type||values.source?'':'Choose an equipment family or source document, or search all '+SUPPLEMENT.stackups.length+' source pages. Extracted dimensions are not used as size selectors because their labels are unverified.';
   }
   if(category==='fractions'){
     data.tables=data.tables.map(table=>exact(table,0,values.fraction));required=values.fraction?'':'Enter a value to convert above, or choose a fraction for its exact decimal. No full chart to scan.';
@@ -205,7 +205,13 @@ export function referenceView(category,values={},query='') {
   if(required&&!needle){data.tables=[];if(data.records)data.records=[];data.prompt=required;}
   // Search before pagination so every source row/page remains reachable.
   data.tables=data.tables.map(table=>({...table,rows:table.rows.filter(row=>(table.title+' '+(category==='papergaskets'?'Durlon Gaskets Paper Gaskets ':'')+row.join(' ')).toLowerCase().includes(needle))}));
-  if(data.records)data.records=data.records.filter(row=>[row.name,row.type,row.range,row.source,row.sourcePage,...row.dimensions,...row.weights,...row.notes,row.text].join(' ').toLowerCase().includes(needle));
+  if (category==='stackups' && /^\d+(?:\.\d+)?["″]$/.test(needle)) {
+    const size = Number(needle.slice(0,-1));
+    data.records = data.records.filter(row => {
+      const label = /\d"/.test(row.name) ? row.name : row.range;
+      return Array.from(label.matchAll(/(?<![\d./-])(\d+(?:\.\d+)?)\s*["″]/g), m => Number(m[1])).includes(size);
+    });
+  } else if(data.records)data.records=data.records.filter(row=>[row.name,row.type,row.range,row.source,row.sourcePage,...row.dimensions,...row.weights,...row.notes,row.text].join(' ').toLowerCase().includes(needle));
   return data;
 }
 
@@ -321,6 +327,14 @@ export function createReferences(root,{getOperation=()=>null}={}) {
     const quick=event.target.closest('[data-ref-decimal]');if(quick){values.decimal=quick.dataset.refDecimal;controls();render();}
     const pageButton=event.target.closest('[data-ref-page]');if(pageButton){page=Number(pageButton.dataset.refPage);render();content.querySelector('.reference-count')?.focus();}
     const tableButton=event.target.closest('[data-ref-table-page]');if(tableButton){tablePages.set(Number(tableButton.dataset.tableIndex),Number(tableButton.dataset.refTablePage));render();content.querySelectorAll('.reference-count')[Number(tableButton.dataset.tableIndex)]?.focus();}
+    const open = event.target.closest('[data-stackup-open]');
+    if (open) {
+      const url = new URL(open.dataset.stackupOpen, import.meta.url).href;
+      const worker = new URL('./vendor/pdf.worker.mjs' + new URL(import.meta.url).search, import.meta.url).href;
+      import('../stackup-viewer.mjs').then(viewer => viewer.openStackup(open, url, worker))
+        .catch(() => alert('Viewer unavailable. Check your connection and try again.'));
+      return;
+    }
     const trigger=event.target.closest('[data-stackup-preview]');if(trigger)previewStackup(trigger,previews);
   });
   controls();render();return {render};
@@ -335,7 +349,7 @@ function stackupCards(matches,page) {
   page=Math.min(page,Math.max(0,Math.ceil(matches.length/20)-1));
   return '<section class="reference-section"><h3>Machine Stack-Ups</h3><p class="reference-count" role="status" tabindex="-1">'+matches.length+' matching source pages. Showing '+(matches.length?page*20+1:0)+'–'+Math.min((page+1)*20,matches.length)+'.</p>'+pagination(page,matches.length,'data-ref-page')+matches.slice(page*20,page*20+20).map(row=>{
     const source=SUPPLEMENT.stackupSources.find(item=>item.name===row.source),url=source.path+'#page='+row.sourcePage;
-    return '<details class="stackup-card"><summary>'+escape(row.name)+'<small>'+escape(row.source)+' — page '+escape(row.sourcePage)+'</small></summary><p>'+escape(row.type)+' · '+escape(row.range)+'</p><p>'+escape(row.use)+'</p><dl><dt>Extracted dimensions (unlabeled)</dt><dd>'+escape(row.dimensions.join(', ')||'Not listed')+'</dd><dt>Weight text</dt><dd>'+escape(row.weights.join('; ')||'Not listed')+'</dd></dl><p>'+escape(row.notes.join(' '))+'</p><details><summary>Extracted source text</summary><p>'+escape(row.text)+'</p></details><p class="stackup-actions"><a href="'+escape(url)+'" target="_blank" rel="noopener">Open source PDF, page '+row.sourcePage+'</a><button type="button" data-stackup-preview="'+escape(row.id)+'" aria-expanded="false">Preview source page</button></p><div class="stackup-preview" hidden></div></details>';
+    return '<details class="stackup-card"><summary data-no-terms>'+escape(row.name)+'<small>'+escape(row.source)+' — page '+escape(row.sourcePage)+'</small></summary><p>'+escape(row.type)+' · '+escape(row.range)+'</p><p>'+escape(row.use)+'</p><dl><dt>Extracted dimensions (unlabeled)</dt><dd>'+escape(row.dimensions.join(', ')||'Not listed')+'</dd><dt>Weight text</dt><dd>'+escape(row.weights.join('; ')||'Not listed')+'</dd></dl><p>'+escape(row.notes.join(' '))+'</p><details><summary>Extracted source text</summary><p>'+escape(row.text)+'</p></details><p class="stackup-actions" data-no-terms><button type="button" data-stackup-open="'+escape(url)+'">Open source PDF, page '+row.sourcePage+'</button><button type="button" data-stackup-preview="'+escape(row.id)+'" aria-expanded="false">Preview source page</button></p><div class="stackup-preview" hidden></div></details>';
   }).join('')+(matches.length?'':'<p class="result-hint">No matching source page. Do not substitute another equipment model.</p>')+'</section>';
 }
 
@@ -350,7 +364,7 @@ async function previewStackup(trigger,previews) {
   try{
     const pdfjs=await import('../pdf.mjs');if(cancelled)return;
     // Isolate the PDF.js cancellation backport from the shared live/dev worker.
-    pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha28',import.meta.url).href;
+    pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.mjs?v=pre-alpha29',import.meta.url).href;
     loadingTask=pdfjs.getDocument({url:new URL(source.path,import.meta.url).href,isEvalSupported:false});pdf=await loadingTask.promise;if(cancelled)return;
     const page=await pdf.getPage(row.sourcePage);if(cancelled)return;
     const unit=page.getViewport({scale:1}),width=Math.max(240,holder.clientWidth||600),scale=Math.min(2,width/unit.width),viewport=page.getViewport({scale});

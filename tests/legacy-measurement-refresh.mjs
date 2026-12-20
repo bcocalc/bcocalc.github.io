@@ -1,3 +1,4 @@
+import {restoreBuild28} from './stackup-scope.mjs';
 // Deterministic Node/VM reproduction using current application functions. No browser or real storage.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -67,7 +68,9 @@ function runChain(inference,corrected=false,normalizer=normalization){
  return {liveWriteCount:()=>writes.length,mutations,initial:JSON.parse(initial),final:JSON.parse(storage.get('state')),writes:JSON.parse(JSON.stringify(writes)),infer:context.inferStage,context,bundle,fields,FixtureEvent,sourceBoundaries:['Unrelated DOM rendering and calculators are no-op boundaries.','normalizeJobBundle is identity for this already canonical synthetic one-operation bundle.','Exactly two actual refresh invocations and one scheduled loaded-job repair are executed; this is not browser timing proof.']};
 }
 
-const priorNormalization=normalization.replace('  if (window.__tapcalcWorkflowRefreshActive) return;\n','');
+// Reproduce the original listener with its exact pre-change source. Test the live listener below.
+const originalSource=restoreBuild28('measurement.js',source);
+const priorNormalization=(part(originalSource,'function formatDecimal(value, digits = 4)','function openDecimalModal()')+part(originalSource,'function parseMixedMeasurement(rawValue)','if (decimalReferenceBtnEl)')).replace('  if (window.__tapcalcWorkflowRefreshActive) return;\n','');
 assert.notEqual(priorNormalization,normalization);
 assert.equal(createHash('sha256').update(priorNormalization).digest('hex'),'76500afe1c8ad54b468cad177c25e70b9a1ac45b54ca1588f2b40846db7aba35','Exact immutable pre-fix normalizer and listeners');
 const proof=runChain(inferProposed,true,priorNormalization),beforeState=proof.initial.operations[0].state,afterState=proof.final.operations[0].state;

@@ -18,7 +18,8 @@ function restoreExactResultHints(path,source){
   assert.equal(source.slice(offset,offset+after.length),after,'Exact results guidance span: '+path);
   return source.slice(0,offset)+before+source.slice(offset+after.length);
 }
-export const smartStopPaths=[...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json','tests/pre-alpha-missing-input-hints-ui.mjs','tests/pre-alpha-new-job-workflow-ui.mjs'];
+import {restoreBuild28,stackupPaths} from './stackup-scope.mjs';
+export const smartStopPaths=[...stackupPaths,...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json','tests/pre-alpha-missing-input-hints-ui.mjs','tests/pre-alpha-new-job-workflow-ui.mjs'];
 const exactWorkerReadiness={
   "path": "tests/pre-alpha-worker-upgrade-ui.mjs",
   "offset": 9011,
@@ -254,6 +255,7 @@ function restoreExactBuild28(path,source){
   return source;
 }
 export function restoreSmartStop(path,source){
+  source=restoreBuild28(path,source);
   source=restoreExactBuild28(path,source);
   source=restoreExactNewJobWorkflow(path,source);
   source=restoreExactReleaseIdentity(source);

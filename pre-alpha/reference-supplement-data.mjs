@@ -1,4 +1,5 @@
 // Source-backed reference migration from commit 3caf01f4c0a158ff04cd6689d216a5d3530a1268.
+// Stack-up records synchronized with the reviewed stackup-data.js index.
 // Preserve source precision, Contact Engineering labels, OCR text, and qualifications.
 // Pure data only: no legacy overlays, storage, networking, or job-data writes.
 export const SUPPLEMENT = {
@@ -16,6 +17,19 @@ export const SUPPLEMENT = {
     "note": "Literal migration of existing TapCalc references, not independent certification of source charts or field procedures."
   },
   "stackups": [
+    {
+      "id": "hot-tap-stackups-pdf-1",
+      "name": "IP-100 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-100",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 1,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-100 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
+    },
     {
       "id": "hot-tap-stackups-pdf-2",
       "name": "1\" 150# HOT TAP 12\" IP-100",
@@ -158,7 +172,7 @@ export const SUPPLEMENT = {
     },
     {
       "id": "hot-tap-stackups-pdf-7",
-      "name": "1\" 300#/600# HOT TAP 18\" 1 P-100",
+      "name": "1\" 300#/600# HOT TAP 18\" IP-100",
       "type": "Hot Tap Stack-Up",
       "range": "1\", 18\"",
       "use": "Hot tap stack-up pages from the Tech pack.",
@@ -182,7 +196,7 @@ export const SUPPLEMENT = {
         "MUST BE VERIFIED BEFORE THE START",
         "NOTE: ALL WEIGHTS AND"
       ],
-      "text": "22\" 47\" .75\" HEX DRIVE 2.38\" 3\" TOP VIEW IP-100 HOUSING AND TWIST BIT WEIGHT ~ 20 LBS 18\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 18\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 18\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 1\" 300#/600# HOT TAP 18\" 1 P-100 NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+      "text": "22\" 47\" .75\" HEX DRIVE 2.38\" 3\" TOP VIEW IP-100 HOUSING AND TWIST BIT WEIGHT ~ 20 LBS 18\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 18\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 18\" IP-100 TAPPING MACHINE WEIGHT ~ 50 LBS 1\" 300#/600# HOT TAP 18\" IP-100 NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
     },
     {
       "id": "hot-tap-stackups-pdf-8",
@@ -242,7 +256,7 @@ export const SUPPLEMENT = {
     },
     {
       "id": "hot-tap-stackups-pdf-10",
-      "name": "1\" THREADED HOT TAP 12\" 1 P-100",
+      "name": "1\" THREADED HOT TAP 12\" IP-100",
       "type": "Hot Tap Stack-Up",
       "range": "1\", 12\"",
       "use": "Hot tap stack-up pages from the Tech pack.",
@@ -266,7 +280,7 @@ export const SUPPLEMENT = {
         "MUST BE VERIFIED BEFORE THE START",
         "NOTE: ALL WEIGHTS AND"
       ],
-      "text": "15\" 35\" .75\" HEX DRIVE 2.38\" 3\" 1\" THREADED HOT TAP 12\" 1 P-100 12\" IP-100 TAPPING MACHINE WEIGHT ~ 34 LBS IP-100 HOUSING AND TWIST BIT WEIGHT ~ 15 LBS TOP VIEW NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+      "text": "15\" 35\" .75\" HEX DRIVE 2.38\" 3\" 1\" THREADED HOT TAP 12\" IP-100 12\" IP-100 TAPPING MACHINE WEIGHT ~ 34 LBS IP-100 HOUSING AND TWIST BIT WEIGHT ~ 15 LBS TOP VIEW NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
     },
     {
       "id": "hot-tap-stackups-pdf-11",
@@ -1684,6 +1698,19 @@ export const SUPPLEMENT = {
       "text": "10\" 71\" TOP VIEW 30\" IP-100 TAPPING MACHINE WEIGHT ~ 85 LBS IP-100 HOUSING WITH HOLESAW ASSEMBLY WEIGHT ~ 35 LBS .75\" HEX DRIVE 2.38\" 3\" 4\" 600# HOT TAP 30\" IP-100 NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
     },
     {
+      "id": "hot-tap-stackups-pdf-62",
+      "name": "IP-152 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-152",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 62,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-152 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
+    },
+    {
       "id": "hot-tap-stackups-pdf-63",
       "name": "3\" 150# HOT TAP IP-152 (24\" TRAVEL)",
       "type": "Hot Tap Stack-Up",
@@ -2105,6 +2132,19 @@ export const SUPPLEMENT = {
         "NOTE: ALL WEIGHTS AND"
       ],
       "text": "47\" 2\" IP-152 TAPPING MACHINE WEIGHT ~ 250 LBS TAPPING ADAPTOR AND CUTTER ASSEMBLY WEIGHT ~ 70 LBS 20\" 14\" 34\" MEASURING ROD 6\" 600# HOT TAP IP-152 (30\" TRAVEL) NOTE: IP-152 IS USED FOR 6\" HOT TAP WHEN SIZE ON SIZE ONLY NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+    },
+    {
+      "id": "hot-tap-stackups-pdf-78",
+      "name": "IP-304 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-304",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 78,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-304 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
     },
     {
       "id": "hot-tap-stackups-pdf-79",
@@ -2603,6 +2643,19 @@ export const SUPPLEMENT = {
         "NOTE: ALL WEIGHTS AND"
       ],
       "text": "62.48 2.87 15\" 21\" 16\" 44\" 12\" 600# HOT TAP IP-304 MEASURING ROD TAPPING MACHINE WEIGHT ~ 450 LBS HOUSING AND CUTTER WEIGHT ~ 320 LBS NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+    },
+    {
+      "id": "hot-tap-stackups-pdf-97",
+      "name": "IP-406 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-406",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 97,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-406 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
     },
     {
       "id": "hot-tap-stackups-pdf-98",
@@ -3184,6 +3237,19 @@ export const SUPPLEMENT = {
         "NOTE: ALL WEIGHTS AND"
       ],
       "text": "17\" 86\" 15\" 21\" 16\" 68\" 14\" 600# HOT TAP IP-406 MEASURING ROD TAPPING MACHINE WEIGHT ~ 550 LBS HOUSING AND CUTTER WEIGHT ~ 415 LBS NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+    },
+    {
+      "id": "hot-tap-stackups-pdf-119",
+      "name": "IP-508 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-508",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 119,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-508 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
     },
     {
       "id": "hot-tap-stackups-pdf-120",
@@ -4017,6 +4083,19 @@ export const SUPPLEMENT = {
         "NOTE: ALL WEIGHTS AND"
       ],
       "text": "86\" 4\" 15\" 26\" 13\" 68\" 20\" 600# HOT TAP IP-508 MEASURING ROD TAPPING MACHINE WEIGHT ~ 550 LBS HOUSING AND CUTTER WEIGHT ~ 900 LBS SIZE ON SIZE HOT TAPS ONLY NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+    },
+    {
+      "id": "hot-tap-stackups-pdf-150",
+      "name": "M-120 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "M-120",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 150,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "M-120 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
     },
     {
       "id": "hot-tap-stackups-pdf-151",
@@ -4943,6 +5022,19 @@ export const SUPPLEMENT = {
       "text": "162\" 35\" 33\" 29\" 5\" 130\" 34\" 30\" 48\" 150# HOT TAP M-120 TYPE TAPPING MACHINE MEASURING ROD TAPPING MACHINE WEIGHT ~ 3000 LBS HOUSING AND CUTTER WEIGHT ~ 5500 LBS NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
     },
     {
+      "id": "hot-tap-stackups-pdf-182",
+      "name": "IP-914-80 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-914-80",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 182,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-914-80 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
+    },
+    {
       "id": "hot-tap-stackups-pdf-183",
       "name": "8\" 150# HOT TAP IP-914 - 80\" TRAVEL",
       "type": "Hot Tap Stack-Up",
@@ -5714,6 +5806,19 @@ export const SUPPLEMENT = {
         "NOTE: ALL WEIGHTS AND"
       ],
       "text": "137\" 30\" 42\" 28\" 16\" 26\" 92\" 36\" 150# HOT TAP IP-914 - 80\" TRAVEL MEASURING ROD TAPPING MACHINE WEIGHT ~ 2200 LBS HOUSING AND CUTTER WEIGHT ~ 2030 LBS NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+    },
+    {
+      "id": "hot-tap-stackups-pdf-209",
+      "name": "IP-914-108 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "IP-914-108",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 209,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "IP-914-108 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
     },
     {
       "id": "hot-tap-stackups-pdf-210",
@@ -6607,6 +6712,19 @@ export const SUPPLEMENT = {
       "text": "35\" 166\" 42\" 28\" 16\" 26\" 120\" 48\" 150# HOT TAP IP-914 - 108\" TRAVEL MEASURING ROD TAPPING MACHINE WEIGHT ~ 2500 LBS HOUSING AND CUTTER WEIGHT ~ 5500 LBS NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
     },
     {
+      "id": "hot-tap-stackups-pdf-240",
+      "name": "CH-24 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "CH-24",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 240,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "CH-24 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
+    },
+    {
       "id": "hot-tap-stackups-pdf-241",
       "name": "HOT TAP MACHINE",
       "type": "Hot Tap Stack-Up",
@@ -7353,6 +7471,19 @@ export const SUPPLEMENT = {
         "NOTE: ALL WEIGHTS AND"
       ],
       "text": "112\" 30\" HOUSING AND CUTTER WEIGHT ~ 2030 LBS HOT TAP MACHINE WEIGHT ~ 1600 LBS 16\" 19\" 80\" 36\" 150# HOT TAP CH-24 HOT TAP MACHINE MEASURING ROD NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB. NOTE: ALL WEIGHTS AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE."
+    },
+    {
+      "id": "hot-tap-stackups-pdf-269",
+      "name": "C1-25/36 Hot Tap Machine Specifications",
+      "type": "Hot Tap Stack-Up",
+      "range": "C1-25/36",
+      "use": "Machine specifications and operating limits. See the original sheet.",
+      "source": "Hot Tap Stackups.pdf",
+      "sourcePage": 269,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "C1-25/36 hot tap machine. Scanned specification sheet. Verify pressure, temperature and other operating limits on the original PDF page."
     },
     {
       "id": "hot-tap-stackups-pdf-270",
@@ -8321,7 +8452,8 @@ export const SUPPLEMENT = {
         "8 3/16\"",
         "2 1/2\"",
         "8\"",
-        "4 1/2\""
+        "4 1/2\"",
+        "3-1/2\""
       ],
       "weights": [
         "Maximum Test Pressure 1480 PSI with 600#",
@@ -8331,6 +8463,58 @@ export const SUPPLEMENT = {
       ],
       "notes": [],
       "text": "Function Rating/Operating Dimensions Maximum Operating Pressure 1480 PSI / 102 bar @ 100 deg F / 37.7 deg C Maximum Operating Temperature 900 deg F / 482 deg C @ 687 PSI / 47.7 bar Maximum Test Pressure 1480 PSI with 600# Flange Normal HTP Range 600# and 900# Size Range 4\" - 16\" Attaching Flange RTJ 4\" 600# RTJ and 6\" 600# RTJ RTJ 6\" 900# Attaching Flange Bolt Size RTJ 4\" 600# 7/8\"- 9 x 3-1/2\" RTJ 6\" 600# Flat Faced RTJ Flange 1\"-8 x 3-1/2\" Raced Face RTJ Flange 1\"-8 x 4\" RTJ 6\" 900# 1 1/8\" x 8 3/16\" when using the cooling spool RTJ Gasket Size R 37 for 4\" 600# R 45 for 6\" 600# and 6\" 900# Boring Bar Diameter 2 1/2\" for 8\" and below 4\" and 4 1/2\" for 8\" to 16\""
+    },
+    {
+      "id": "htp-stackups-pdf-3",
+      "name": "4\"/6\" HTP spherical fitting",
+      "type": "HTP Reference",
+      "range": "4\", 6\"",
+      "use": "HTP specifications and stack-up reference pages.",
+      "source": "HTP Stackups.pdf",
+      "sourcePage": 3,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "4\"/6\" HTP spherical fitting. Scanned drawing. Verify dimensions and ratings on the original PDF page."
+    },
+    {
+      "id": "htp-stackups-pdf-4",
+      "name": "8\" HTP spherical fitting",
+      "type": "HTP Reference",
+      "range": "8\"",
+      "use": "HTP specifications and stack-up reference pages.",
+      "source": "HTP Stackups.pdf",
+      "sourcePage": 4,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "8\" HTP spherical fitting. Scanned drawing. Verify dimensions and ratings on the original PDF page."
+    },
+    {
+      "id": "htp-stackups-pdf-5",
+      "name": "10\"/12\" HTP spherical fitting",
+      "type": "HTP Reference",
+      "range": "10\", 12\"",
+      "use": "HTP specifications and stack-up reference pages.",
+      "source": "HTP Stackups.pdf",
+      "sourcePage": 5,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "10\"/12\" HTP spherical fitting. Scanned drawing. Verify dimensions and ratings on the original PDF page."
+    },
+    {
+      "id": "htp-stackups-pdf-6",
+      "name": "14\"/16\" HTP spherical fitting",
+      "type": "HTP Reference",
+      "range": "14\", 16\"",
+      "use": "HTP specifications and stack-up reference pages.",
+      "source": "HTP Stackups.pdf",
+      "sourcePage": 6,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "14\"/16\" HTP spherical fitting. Scanned drawing. Verify dimensions and ratings on the original PDF page."
     },
     {
       "id": "mueller-stack-ups-pdf-1",
@@ -8427,6 +8611,32 @@ export const SUPPLEMENT = {
       "text": "HOT TAP QUALITECH VALVE 33 LBS 7\" 76\" TAPPING MACHINE 60 LBS COMPLETION PLUG 29\" COMPLETION PLUG MACHINE 20 LBS 2\" QUALITECH LINE STOP NOTE: EQUIPMENT AVAILABILITY MUST BE VERIFIED BEFORE THE START OF THE JOB NOTE: ALL WEIGHT AND DIMENSIONS ARE BASED ON AVAILABLE DATA AND SUBJECT TO CHANGE LINE STOP 41\" LINE STOP MACHINE 60 LBS VALVE 23\""
     },
     {
+      "id": "qualitech-stackup-pdf-2",
+      "name": "2\" stopping equipment",
+      "type": "Qualitech Stack-Up",
+      "range": "2\"",
+      "use": "Qualitech line stop and hot tap stack-up pages.",
+      "source": "Qualitech Stackup.pdf",
+      "sourcePage": 2,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "2\" stopping equipment. Scanned drawing. Verify dimensions and ratings on the original PDF page."
+    },
+    {
+      "id": "qualitech-stackup-pdf-3",
+      "name": "3\" model style line stop for 3\" and 4\" NPS",
+      "type": "Qualitech Stack-Up",
+      "range": "3\", 4\"",
+      "use": "Qualitech line stop and hot tap stack-up pages.",
+      "source": "Qualitech Stackup.pdf",
+      "sourcePage": 3,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "3\" model style line stop for 3\" and 4\" NPS. Scanned drawing. Verify dimensions and ratings on the original PDF page."
+    },
+    {
       "id": "qualitech-stackup-pdf-4",
       "name": "Qualitech Stackup",
       "type": "Qualitech Stack-Up",
@@ -8435,14 +8645,12 @@ export const SUPPLEMENT = {
       "source": "Qualitech Stackup.pdf",
       "sourcePage": 4,
       "dimensions": [
-        "0 \"",
-        "0.005\"",
         "12\"",
         "13\"",
         "44\"",
         "9\"",
         "6\"",
-        "1/4\""
+        "1-1/4\""
       ],
       "weights": [
         "lbs",
@@ -8456,17 +8664,18 @@ export const SUPPLEMENT = {
       "id": "qualitech-stackup-pdf-5",
       "name": "Qualitech Stackup",
       "type": "Qualitech Stack-Up",
-      "range": "23\", 2\", 3\", 4\"",
+      "range": "3\" 150# flange valve",
       "use": "Qualitech line stop and hot tap stack-up pages.",
       "source": "Qualitech Stackup.pdf",
       "sourcePage": 5,
       "dimensions": [
         "23\"",
-        "1/2\"",
         "3\"",
-        "3/4\"",
-        "24/16 \"",
-        "0.005\""
+        "11-1/2\"",
+        "19-1/2\"",
+        "10-3/4\"",
+        "5-3/4\"",
+        "5-1/2\""
       ],
       "weights": [
         "lbs",
@@ -8485,11 +8694,10 @@ export const SUPPLEMENT = {
       "source": "Qualitech Stackup.pdf",
       "sourcePage": 6,
       "dimensions": [
-        "0.005\"",
         "22\"",
-        "1/2\"",
-        "1/4\"",
-        "3\""
+        "3\"",
+        "11-1/2\"",
+        "10-1/4\""
       ],
       "weights": [
         "WEIGHT: 14 LBS",
@@ -8498,6 +8706,32 @@ export const SUPPLEMENT = {
       ],
       "notes": [],
       "text": "PLUG SETTER WEIGHT: 14 LBS WPS: B.C. 1:6 CONFIDENTIAL AND in DC 3 REGISTRATION # F-003143 REV \" SAFETY FIRST - QUALITY ALWAYS\" PROPRIETARY INFORMATION 0.005 lbs SHEET 3 OF 3 DUKE ENERGY 308432 E PERIMETER VOL. ALL DIMENSIONS IN INCHES ENGINEERING # WEIGHT CHECKED BY: SCALE DRAWN BY: A 4/24/16 VOID VOL. 0 SIZE UNLESS OTHERWISE SPECIFIED: ALL DIMENSIONS TYPICAL: MACHINED SURFACES: 250 BREAK SHARP CORNERS: 0.005\" TOLERANCES: FRACTIONAL 1/32 ANGULAR 1/2 TWO PLACE DECIMAL 0.01 THREE PLACE DECIMAL in 3 B.C. 22\" 11-1/2\" 10-1/4\" 3\""
+    },
+    {
+      "id": "qualitech-stackup-pdf-7",
+      "name": "Line stop machine, valve and tapping machine layout",
+      "type": "Qualitech Stack-Up",
+      "range": "See drawing",
+      "use": "Qualitech line stop and hot tap stack-up pages.",
+      "source": "Qualitech Stackup.pdf",
+      "sourcePage": 7,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "Line stop machine, valve and tapping machine layout. Scanned drawing. Verify dimensions and ratings on the original PDF page."
+    },
+    {
+      "id": "qualitech-stackup-pdf-8",
+      "name": "3\" stopping equipment",
+      "type": "Qualitech Stack-Up",
+      "range": "3\"",
+      "use": "Qualitech line stop and hot tap stack-up pages.",
+      "source": "Qualitech Stackup.pdf",
+      "sourcePage": 8,
+      "dimensions": [],
+      "weights": [],
+      "notes": [],
+      "text": "3\" stopping equipment. Scanned drawing. Verify dimensions and ratings on the original PDF page."
     },
     {
       "id": "qualitech-stackup-pdf-9",
@@ -8587,7 +8821,8 @@ export const SUPPLEMENT = {
         "4.350\"",
         "0.210\"",
         "4.270\"",
-        "3.850\""
+        "3.850\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 235 LBS"
@@ -8936,7 +9171,8 @@ export const SUPPLEMENT = {
         "4.350\"",
         "0.210\"",
         "4.270\"",
-        "3.850\""
+        "3.850\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 235 LBS"
@@ -8977,13 +9213,14 @@ export const SUPPLEMENT = {
       "dimensions": [
         "87\"",
         "12\"",
-        "1/2\"",
         "4\"",
         "6 5/8\"",
         "3\"",
         "5\"",
         "118\"",
-        "7.5\""
+        "7.5\"",
+        "11-1/2\"",
+        "115-1/2\""
       ],
       "weights": [
         "Weight BAValve"
@@ -9028,8 +9265,9 @@ export const SUPPLEMENT = {
         "4\"",
         "10 7/8\"",
         "5\"",
-        "1/4\"",
-        "7.5\""
+        "7.5\"",
+        "109-3/4\"",
+        "112-1/4\""
       ],
       "weights": [
         "Weight BAValve Type 200#109-3/4\" 5\" Sandwich Type 530#112-1/4\" 7.5\" M&J"
@@ -9231,7 +9469,7 @@ export const SUPPLEMENT = {
       "id": "series-1-jackscrew-stack-ups-gate-valve-pdf-1",
       "name": "JACKSCREW LINE STOP MACHINE",
       "type": "Line Stop Stack-Up",
-      "range": "48\", 3\", 12\", 6\" | 1000 psi, 900 psi",
+      "range": "Packing gland by travel — 48\" at 1000 PSI, 52\" at 900 PSI, 72\" at 500 PSI. Check temperature and gland limits on page 1.",
       "use": "Series 1 jackscrew gate valve stack-up pages.",
       "source": "Series 1 Jackscrew Stack ups gate valve.pdf",
       "sourcePage": 1,
@@ -9273,7 +9511,8 @@ export const SUPPLEMENT = {
         "0.275\"",
         "4.770\"",
         "4.350\"",
-        "0.210\""
+        "0.210\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 70 LBS, 85 LBS, 95 LBS"
@@ -10248,7 +10487,8 @@ export const SUPPLEMENT = {
         "4.770\"",
         "4.350\"",
         "0.210\"",
-        "4.270\""
+        "4.270\"",
+        "3-1/2\""
       ],
       "weights": [
         "imum Operating Temperature 1000 PSI with 600#",
@@ -11237,7 +11477,9 @@ export const SUPPLEMENT = {
         "4.850\"",
         "0.210\"",
         "5.020\"",
-        "4.600\""
+        "4.600\"",
+        "4-1/2\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 1062 LBS"
@@ -11486,7 +11728,9 @@ export const SUPPLEMENT = {
         "4.850\"",
         "0.210\"",
         "5.020\"",
-        "4.600\""
+        "4.600\"",
+        "4-1/2\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 1062 LBS"
@@ -11681,7 +11925,9 @@ export const SUPPLEMENT = {
         "4.850\"",
         "0.210\"",
         "5.020\"",
-        "4.600\""
+        "4.600\"",
+        "4-1/2\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 1062 LBS"
@@ -11910,7 +12156,7 @@ export const SUPPLEMENT = {
         "140\"",
         "4.5\"",
         "3/4\"",
-        "1/2\""
+        "5-1/2\""
       ],
       "weights": [],
       "notes": [],
@@ -11936,7 +12182,8 @@ export const SUPPLEMENT = {
         "4\"",
         "6.275\"",
         "0.275\"",
-        "3/4\""
+        "3/4\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 2400 LBS"
@@ -12107,7 +12354,7 @@ export const SUPPLEMENT = {
         "36\"",
         "4.5\"",
         "3/4\"",
-        "1/2\""
+        "5-1/2\""
       ],
       "weights": [],
       "notes": [],
@@ -12130,7 +12377,8 @@ export const SUPPLEMENT = {
         "4\"",
         "6.275\"",
         "0.275\"",
-        "2\""
+        "2\"",
+        "3-1/2\""
       ],
       "weights": [
         "imum Operating Temperature 1480 PSI with 600#",
@@ -12273,7 +12521,7 @@ export const SUPPLEMENT = {
         "140\"",
         "4\"",
         "3/4\"",
-        "1/2\""
+        "5-1/2\""
       ],
       "weights": [],
       "notes": [],
@@ -12299,7 +12547,8 @@ export const SUPPLEMENT = {
         "4\"",
         "6.275\"",
         "0.275\"",
-        "3/4\""
+        "3/4\"",
+        "3-1/2\""
       ],
       "weights": [
         "Weight With Out Housing 2400 LBS"

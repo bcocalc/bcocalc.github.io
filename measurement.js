@@ -237,7 +237,9 @@ function getBcoData() {
   if (sessionStorage.getItem("bcoCalculated") !== "true") return null;
 
   try {
-    return JSON.parse(localStorage.getItem("bcoData"));
+    const saved = JSON.parse(localStorage.getItem("bcoData"));
+    return saved && !geometryError(Number(saved.pipeOD), Number(saved.pipeID), Number(saved.cutterOD))
+      && Number.isFinite(Number(saved.bco)) && Number(saved.bco) > 0 ? saved : null;
   } catch {
     return null;
   }
@@ -535,14 +537,14 @@ function hydrateBcoInputsFromSavedData() {
 
 function applyBcoToMeasurementCard() {
   refreshBcoState();
-  const pipeOD = Number.isFinite(geometry.pipeOD) ? geometry.pipeOD.toFixed(4) : '';
-  const wall = Number.isFinite(geometry.wall) ? geometry.wall.toFixed(4) : '-';
-  if (podEl && pipeOD) podEl.value = pipeOD;
-  if (lsPodEl && pipeOD) lsPodEl.value = pipeOD;
+  const pipeOD = data ? geometry.pipeOD.toFixed(4) : '';
+  const wall = data ? geometry.wall.toFixed(4) : '-';
+  if (podEl) podEl.value = pipeOD;
+  if (lsPodEl) lsPodEl.value = pipeOD;
   const pipeId = document.getElementById('pipeId');
   const wallThk = document.getElementById('wallThk');
   const lsWallDisplay = document.getElementById('lsWallDisplay');
-  if (pipeId) pipeId.textContent = Number.isFinite(geometry.pipeID) ? geometry.pipeID.toFixed(4) : '-';
+  if (pipeId) pipeId.textContent = data ? geometry.pipeID.toFixed(4) : '-';
   if (wallThk) wallThk.textContent = wall;
   if (lsWallDisplay) lsWallDisplay.textContent = wall;
   calcHotTap();
@@ -550,7 +552,15 @@ function applyBcoToMeasurementCard() {
   calcLineStop();
   syncBcoToEta({ force: true });
   updateEtaEstimate();
-  if (bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'BCO live update pushed into Hot Tap and Line Stop.';
+  if (bcoInlineStatusEl) bcoInlineStatusEl.textContent = data ? 'BCO live update pushed into Hot Tap and Line Stop.' : 'Enter valid BCO geometry.';
+}
+
+function geometryError(od, id, cutter) {
+  if (![od, id, cutter].every(Number.isFinite)) return 'Enter valid pipe and cutter dimensions.';
+  if (Math.min(od, id, cutter) <= 0) return 'Pipe and cutter dimensions must be positive.';
+  if (id >= od) return 'Pipe I.D. must be smaller than Pipe O.D.';
+  if (cutter > id) return 'Cutter O.D. cannot exceed Pipe I.D.';
+  return '';
 }
 
 function calculateIntegratedBco(options = {}) {
@@ -565,34 +575,18 @@ function calculateIntegratedBco(options = {}) {
   if (nominal) localStorage.setItem('pipeOD', nominal);
   if (bcoScheduleEl?.value) localStorage.setItem('schedule', bcoScheduleEl.value);
 
-  if (!Number.isFinite(pipeOD) || !Number.isFinite(pipeID) || !Number.isFinite(cutterOD)) {
+  const error = geometryError(pipeOD, pipeID, cutterOD);
+  if (error) {
     sessionStorage.removeItem('bcoCalculated');
     localStorage.removeItem('bcoData');
-    renderBcoResult({ pipeOD, pipeID, cutterOD, error: 'Enter Pipe I.D. and Cutter O.D.' });
-    if (!silent && bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'Enter Pipe I.D. and Cutter O.D. to calculate BCO.';
-    refreshBcoState();
+    renderBcoResult({ pipeOD, pipeID, cutterOD, error });
     updateBcoDisplays();
-    calcHotTap();
-    calcHtp();
-    calcLineStop();
-    updateSummary();
+    applyBcoToMeasurementCard();
+    if (bcoInlineStatusEl) bcoInlineStatusEl.textContent = error;
     return;
   }
 
   const underRoot = Math.pow(pipeID / 2, 2) - Math.pow(cutterOD / 2, 2);
-  if (underRoot < 0) {
-    sessionStorage.removeItem('bcoCalculated');
-    localStorage.removeItem('bcoData');
-    renderBcoResult({ pipeOD, pipeID, cutterOD, error: 'Cutter O.D. cannot exceed Pipe I.D.' });
-    if (!silent && bcoInlineStatusEl) bcoInlineStatusEl.textContent = 'Check geometry: Cutter O.D. cannot exceed Pipe I.D.';
-    refreshBcoState();
-    updateBcoDisplays();
-    calcHotTap();
-    calcHtp();
-    calcLineStop();
-    updateSummary();
-    return;
-  }
 
   const result = (pipeOD / 2) - Math.sqrt(underRoot);
   localStorage.setItem('pipeID', pipeID);
@@ -718,11 +712,7 @@ function enableMixedMeasurementInputs() {
     field.setAttribute('spellcheck', 'false');
     field.addEventListener('blur', () => normalizeMeasurementField(field, { force: true }));
     field.addEventListener('change', () => normalizeMeasurementField(field, { force: true }));
-    field.addEventListener('input', () => {
-      if (shouldNormalizeMeasurement(field.value) && Number.isFinite(parseMixedMeasurement(field.value))) {
-        normalizeMeasurementField(field);
-      }
-    });
+    // A denominator may have more digits. Commit only on change or blur.
   });
 }
 
@@ -780,24 +770,25 @@ function updateFractionToDecimal() {
 
 function updateDecimalToFraction() {
   if (!decimalInputEl || !fractionPrecisionEl || !decimalToFractionResultEl) return;
-  const value = parseFloat(decimalInputEl.value);
+  const value = Number(decimalInputEl.value.trim() || NaN);
   const maxDenominator = parseInt(fractionPrecisionEl.value, 10) || 64;
   if (!Number.isFinite(value)) {
     decimalToFractionResultEl.textContent = '-';
     return;
   }
-  const whole = Math.floor(value);
-  const fractionalPart = value - whole;
+  const sign = value < 0 ? '-' : '';
+  const whole = Math.floor(Math.abs(value));
+  const fractionalPart = Math.abs(value) - whole;
   let numerator = Math.round(fractionalPart * maxDenominator);
   let denominator = maxDenominator;
 
   if (numerator === 0) {
-    decimalToFractionResultEl.textContent = whole ? `${whole}` : '0';
+    decimalToFractionResultEl.textContent = whole ? sign + whole : '0';
     return;
   }
 
   if (numerator === denominator) {
-    decimalToFractionResultEl.textContent = `${whole + 1}`;
+    decimalToFractionResultEl.textContent = sign + (whole + 1);
     return;
   }
 
@@ -811,15 +802,15 @@ function updateDecimalToFraction() {
 
   const fractionText = whole ? `${whole} ${numerator}/${denominator}` : `${numerator}/${denominator}`;
   const exactText = value.toFixed(4);
-  decimalToFractionResultEl.textContent = `${fractionText} (from ${exactText})`;
+  decimalToFractionResultEl.textContent = sign + fractionText + ' (from ' + exactText + ')';
 }
 
 function parseMixedMeasurement(rawValue) {
   if (typeof rawValue !== 'string') return null;
   const normalized = rawValue
     .trim()
-    .replace(/[?"]/g, '')
-    .replace(/[--]/g, '-')
+    .replace(/["″]$/, '')
+    .replace(/[–—]/g, '-')
     .replace(/\s+/g, ' ');
   if (!normalized) return null;
 
@@ -1053,6 +1044,15 @@ const machineReferenceVisualFrameEl = document.getElementById('machineReferenceV
 const machineReferenceVisualWrapEl = machineReferenceVisualCanvasEl?.closest('.stackup-visual-frame-wrap') || null;
 const machineReferenceVisualFallbackEl = document.getElementById('machineReferenceVisualFallback');
 const machineReferenceVisualOpenEl = document.getElementById('machineReferenceVisualOpen');
+machineReferenceVisualOpenEl?.addEventListener('click', event => {
+  event.preventDefault();
+  const url = machineReferenceVisualOpenEl.getAttribute('href');
+  if (!url || url === '#') return;
+  import('./stackup-viewer.mjs')
+    .then(viewer => viewer.openStackup(machineReferenceVisualOpenEl, url, new URL(STACKUP_PDFJS_WORKER_URL, document.baseURI).href))
+    .catch(() => alert('Viewer unavailable. Check your connection and try again.'));
+});
+
 const STACKUP_VISUAL_BASE_PATH = 'reference/stackups/';
 const STACKUP_PDFJS_URL = './pdf.mjs?v=3.0.0-livefix21';
 const STACKUP_PDFJS_WORKER_URL = './pdf.worker.mjs?v=3.0.0-livefix21';
@@ -1163,6 +1163,7 @@ if (referenceBackToTopBtnEl) {
 function normalizeMachineReferenceSearchText(value) {
   return String(value || '')
     .toLowerCase()
+    .replace(/″/g, '"')
     .replace(/[#/\\.,:;()[\]{}"'`]+/g, ' ')
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -1344,8 +1345,8 @@ function renderMachineReferenceList(target, items, emptyText) {
 }
 
 function getMachineReferenceVisualSource(row) {
-  const pageNumber = Number.parseInt(row?.sourcePage, 10);
-  if (!row?.source || !Number.isFinite(pageNumber) || pageNumber < 1) return null;
+  const pageNumber = Number(row?.sourcePage);
+  if (!row?.source || !Number.isSafeInteger(pageNumber) || pageNumber < 1) return null;
   const pdfUrl = encodeURI(STACKUP_VISUAL_BASE_PATH + row.source);
   return {
     pdfUrl,
@@ -1454,7 +1455,13 @@ async function renderMachineReferenceVisualPage(source, token) {
   const pdf = await getStackupPdfDocument(source.pdfUrl, token);
   if (!pdf || !machineReferencePreviewIsActive() || token !== machineReferenceVisualRenderToken) return;
 
-  const page = await pdf.getPage(Math.min(source.pageNumber, pdf.numPages));
+  if (source.pageNumber > pdf.numPages) {
+    machineReferenceVisualCanvasEl.hidden = true;
+    machineReferenceVisualOpenEl?.removeAttribute('href');
+    setMachineReferenceVisualMessage('Page unavailable. Check the stack-up reference.', true);
+    return;
+  }
+  const page = await pdf.getPage(source.pageNumber);
   if (!machineReferencePreviewIsActive() || token !== machineReferenceVisualRenderToken) return;
 
   // Await the previous owner before resizing or reusing the shared canvas.
@@ -1587,9 +1594,16 @@ function renderMachineReferenceRows(rows = machineReferenceData) {
 function getFilteredMachineReferences(query) {
   const needle = normalizeMachineReferenceSearchText(query);
   const tokens = needle ? needle.split(' ').filter(Boolean) : [];
+  const sizes = Array.from(String(query || '').matchAll(/\b(\d+(?:\.\d+)?)\s*["″]/g), m => Number(m[1]));
   return !tokens.length
     ? machineReferenceData.slice()
-    : machineReferenceData
+    : machineReferenceData.filter(row => {
+        if (!sizes.length) return true;
+        const title = getMachineReferenceDisplayName(row);
+        const label = /\d"/.test(title) ? title : (row.range || '');
+        const inches = Array.from(label.matchAll(/(?<![\d./-])(\d+(?:\.\d+)?)\s*["″]/g), m => Number(m[1]));
+        return sizes.every(size => inches.includes(size));
+      })
         .map((row, index) => ({ row, index, score: getMachineReferenceSearchScore(row, tokens, needle) }))
         .filter((item) => item.score > 0)
         .sort((a, b) => b.score - a.score || a.index - b.index)
@@ -1598,7 +1612,8 @@ function getFilteredMachineReferences(query) {
 
 function getMachineReferenceSearchScore(row, tokens, phrase) {
   const haystack = getMachineReferenceText(row);
-  if (!tokens.every((token) => haystack.includes(token))) return 0;
+  const words = new Set(haystack.split(' '));
+  if (!tokens.every(token => /^\d+$/.test(token) ? words.has(token) : haystack.includes(token))) return 0;
   const name = normalizeMachineReferenceSearchText(row?.name);
   const type = normalizeMachineReferenceSearchText(row?.type);
   const range = normalizeMachineReferenceSearchText(row?.range);
@@ -1645,7 +1660,18 @@ function populateMachineReferenceSelect(rows = machineReferenceFilteredData) {
 }
 
 function updateMachineReferenceSummary() {
-  const activeKey = machineReferenceSelectEl?.value || getMachineReferenceKey(machineReferenceData[0]);
+  if (!machineReferenceFilteredData.length) {
+    ['machineReferenceType','machineReferenceRange','machineReferenceUse','machineReferenceSource']
+      .forEach(id => setMachineReferenceText(id, '-'));
+    machineReferenceVisualRenderToken += 1;
+    hideMachineReferenceNativePreview();
+    if (machineReferenceVisualCanvasEl) machineReferenceVisualCanvasEl.hidden = true;
+    machineReferenceVisualOpenEl?.removeAttribute('href');
+    updateMachineReferenceDetail({ name: 'No matching stack-ups', displayName: 'No matching stack-ups', text: 'Try another search.' });
+    setMachineReferenceVisualMessage('No matching stack-ups.', true);
+    return;
+  }
+  const activeKey = machineReferenceSelectEl?.value || getMachineReferenceKey(machineReferenceFilteredData[0]);
   const match = getMachineReferenceByKey(activeKey);
   if (!match) return;
   setMachineReferenceText('machineReferenceType', match.type);
@@ -1661,7 +1687,7 @@ function filterMachineReferenceRows(query) {
   populateMachineReferenceSelect(machineReferenceFilteredData);
   renderMachineReferenceRows(machineReferenceFilteredData);
   updateMachineReferenceSearchMeta(machineReferenceFilteredData, query);
-  if (machineReferenceFilteredData.length) updateMachineReferenceSummary();
+  updateMachineReferenceSummary();
 }
 
 function initMachineReference() {
@@ -2276,6 +2302,7 @@ function syncBcoToEta(options = {}) {
     etaCutterSizeEl.value = fmt(currentCutter);
   }
   const etaBcoIsAuto = !etaBcoEl || etaBcoEl.dataset.autoSync !== 'false';
+  if (etaBcoEl && etaBcoIsAuto && !data && !Number.isFinite(currentBco)) etaBcoEl.value = '';
   if (etaBcoEl && Number.isFinite(currentBco) && (!etaBcoEl.value || force || etaBcoIsAuto)) {
     etaBcoEl.value = fmt(currentBco);
     etaBcoEl.dataset.autoSync = 'true';
@@ -3542,21 +3569,31 @@ function initAccordionSections() {
 
 
 function calcHotTap() {
-  if (!data) {
-    if (rbcoGeomEl) rbcoGeomEl.textContent = "-";
+  const md = getMeasurementValue(mdEl);
+  const ldRaw = getMeasurementValue(ldEl);
+  const ld = signEl?.value === '-' ? -ldRaw : ldRaw;
+  const ptc = getMeasurementValue(ptcEl);
+  const pod = geometry.pipeOD;
+  const start = getMeasurementValue(startEl);
+  const mt = getMeasurementValue(mtEl);
+  const errors = [];
+  if (!data) errors.push('Calculate valid BCO geometry first.');
+  if (!(md > 0)) errors.push('Enter a positive MD.');
+  if (!(ldRaw >= 0)) errors.push('Enter LD (use 0 if none).');
+  if (!(ptc >= 0)) errors.push('Enter a valid PTC.');
+  if (!(start >= 0)) errors.push('Enter Rod Start (use 0 if none).');
+  if (!(mt > 0)) errors.push('Travel cannot be verified. Enter a positive MT.');
+  if (rbcoGeomEl) rbcoGeomEl.textContent = data ? Number(data.bco).toFixed(4) : '-';
+  if (errors.length) {
+    for (const el of [liEl, ttdEl, mcoEl, popEl, copEl, rbcoEl, rmcoEl]) {
+      if (el) el.textContent = '-';
+    }
+    hotTapWarnEl.textContent = errors.join(' ');
+    hotTapWarnEl.classList.add('active');
+    lastHotTap = { li: NaN, ttd: NaN, warnings: errors };
+    updateSummary();
     return;
   }
-
-  if (rbcoGeomEl) rbcoGeomEl.textContent = Number(data.bco || 0).toFixed(4);
-
-  const md = getMeasurementValue(mdEl) || 0;
-  const ldRaw = getMeasurementValue(ldEl) || 0;
-  const sign = signEl?.value || "+";
-  const ld = sign === "-" ? -ldRaw : ldRaw;
-  const ptc = getMeasurementValue(ptcEl) || 0;
-  const pod = getMeasurementValue(podEl) || geometry.pipeOD || 0;
-  const start = getMeasurementValue(startEl) || 0;
-  const mt = getMeasurementValue(mtEl) || 0;
 
   const li = md + ld;
   const mco = (pod / 2) + ptc;
@@ -3575,14 +3612,14 @@ function calcHotTap() {
   rmcoEl.textContent = rmco.toFixed(4);
 
   const warnings = [];
-  const wall = geometry.wall || 0;
-  const ptcLimit = (pod / 2) - wall;
+  // Half the ID avoids cancellation at the exact PTC boundary.
+  const ptcLimit = geometry.pipeID / 2;
 
-  if (ptcLimit > 0 && ptc > ptcLimit) {
+  if (ptc >= ptcLimit) {
     warnings.push(`Warning: PTC too long: must be < (POD/2 - Wall) = ${ptcLimit.toFixed(4)}`);
   }
 
-  if (mt && ttd > mt) {
+  if (ttd > mt) {
     warnings.push("Warning: TTD exceeds Machine Travel (MT)");
   }
 
