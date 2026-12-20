@@ -52,11 +52,13 @@ const assert = require('node:assert/strict');
       const rows = window.TAPCALC_STACKUP_REFERENCES;
       check(new Set(rows.map(r => r.id)).size === rows.length, 'Duplicate reference ID');
       check(new Set(rows.map(r => r.source + ':' + r.sourcePage)).size === rows.length, 'Duplicate page');
-      for (const [source, count] of [['HTP Stackups.pdf',6], ['Qualitech Stackup.pdf',10]]) {
+      for (const [source, count] of [['Hot Tap Stackups.pdf',288], ['HTP Stackups.pdf',6], ['Qualitech Stackup.pdf',10]]) {
         for (let page = 1; page <= count; page++) {
           check(rows.some(r => r.source === source && r.sourcePage === page), source + ' page ' + page);
         }
       }
+      set('machineReferenceSearchInput', 'IP-914-108 specifications');
+      check(get('machineReferenceSelect').value === 'hot-tap-stackups-pdf-209', 'Machine sheet search');
       const dimensions = rows.find(r => r.id === 'qualitech-stackup-pdf-5').dimensions;
       check(['10-3/4"', '19-1/2"'].every(d => dimensions.includes(d)), 'Mixed dimensions');
       check(rows.find(r => r.id === 'series-1-jackscrew-stack-ups-gate-valve-pdf-1')
