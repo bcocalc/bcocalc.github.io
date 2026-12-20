@@ -415,6 +415,26 @@ async function refreshShared() {
     notify(error.message||'Shared jobs could not be loaded.');
   } finally {connectionBusy=false;$('refresh').disabled=false;}
 }
+function showNewJobPicker() {
+  const dialog=$('new-job-dialog');
+  $('new-job-options').innerHTML=$('add-dialog').querySelector('.add-options').innerHTML
+    .replaceAll('data-add-type=', 'data-new-job-type=');
+  dialog.showModal();
+}
+function beginNewJob(type) {
+  if(!OPERATION_CHOICES.includes(type)||!$('new-job-dialog').open)return;
+  const job=newJob();
+  const first=job.operations[0];
+  chooseOperationType(job,first,type);
+  const entry=stepsFor(first).includes('pipe')?'pipe':(stepsFor(first)[1]||'setup');
+  rememberStage(first,entry);
+  $('new-job-dialog').close();
+  active=job;
+  stage=entry;
+  persist();
+  renderWorkspace();
+  page('workspace');
+}
 function editDetails() {
   if(!active){active=newJob();persist();renderWorkspace();}
   $('details-fields').innerHTML=details.map(([key,label,type])=>fieldMarkup([key,label,type||'text'],active.sharedState[key],'data-detail')).join('');
@@ -442,7 +462,8 @@ document.addEventListener('click',event=>{
   }
   if(button.dataset.source){source=button.dataset.source;visibleLimit=30;renderLibrary();}
   if(button.dataset.action==='library')page('library');
-  if(button.dataset.action==='new'){active=newJob();stage='setup';persist();renderWorkspace();page('workspace');editDetails();}
+  if(button.dataset.newJobType!==undefined){beginNewJob(button.dataset.newJobType);return;}
+  if(button.dataset.action==='new'){showNewJobPicker();return;}
   if(button.dataset.action==='details')editDetails();
   if(button.dataset.action==='add')$('add-dialog').showModal();
   if(button.dataset.action==='rename'&&operation()){
