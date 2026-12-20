@@ -1044,6 +1044,15 @@ const machineReferenceVisualFrameEl = document.getElementById('machineReferenceV
 const machineReferenceVisualWrapEl = machineReferenceVisualCanvasEl?.closest('.stackup-visual-frame-wrap') || null;
 const machineReferenceVisualFallbackEl = document.getElementById('machineReferenceVisualFallback');
 const machineReferenceVisualOpenEl = document.getElementById('machineReferenceVisualOpen');
+machineReferenceVisualOpenEl?.addEventListener('click', event => {
+  event.preventDefault();
+  const url = machineReferenceVisualOpenEl.getAttribute('href');
+  if (!url || url === '#') return;
+  import('./stackup-viewer.mjs')
+    .then(viewer => viewer.openStackup(machineReferenceVisualOpenEl, url, new URL(STACKUP_PDFJS_WORKER_URL, document.baseURI).href))
+    .catch(() => alert('Viewer unavailable. Check your connection and try again.'));
+});
+
 const STACKUP_VISUAL_BASE_PATH = 'reference/stackups/';
 const STACKUP_PDFJS_URL = './pdf.mjs?v=3.0.0-livefix21';
 const STACKUP_PDFJS_WORKER_URL = './pdf.worker.mjs?v=3.0.0-livefix21';
