@@ -155,6 +155,14 @@ jobs:
           git fetch --no-tags --depth=1 origin 4e247fbebe0bab8cf7185487aa90fd90b0f25741
           git fetch --no-tags --depth=1 origin 514157d290faa81714d48892095ad4758b5716a3
           git fetch --no-tags --depth=1 origin b1c87408a9d77e3937d7872555b22f0f89776e83
+          git fetch --no-tags --depth=1 origin 9de16d5de0cf78092086ae668d425ab6d0589c24
+          # Check that both same-build baselines actually contain the browser entry.
+          for revision in b0fc8d2555a24d53fead7d9213adcd34f0f55675 9de16d5de0cf78092086ae668d425ab6d0589c24; do
+            if ! git ls-tree --name-only "$revision" -- pre-alpha/index.html | grep -Fxq pre-alpha/index.html; then
+              echo "Missing pinned browser baseline entry: $revision" >&2
+              exit 1
+            fi
+          done
       - name: Verify independent offline and persistent-cache controls
         run: |
           node tests/pre-alpha-offline-control.mjs
@@ -226,6 +234,15 @@ jobs:
           git fetch --no-tags --depth=1 origin 4e247fbebe0bab8cf7185487aa90fd90b0f25741
           git fetch --no-tags --depth=1 origin 514157d290faa81714d48892095ad4758b5716a3
           git fetch --no-tags --depth=1 origin b1c87408a9d77e3937d7872555b22f0f89776e83
+          git fetch --no-tags --depth=1 origin b0fc8d2555a24d53fead7d9213adcd34f0f55675
+          git fetch --no-tags --depth=1 origin 9de16d5de0cf78092086ae668d425ab6d0589c24
+          # Check that both same-build baselines actually contain the browser entry.
+          for revision in b0fc8d2555a24d53fead7d9213adcd34f0f55675 9de16d5de0cf78092086ae668d425ab6d0589c24; do
+            if ! git ls-tree --name-only "$revision" -- pre-alpha/index.html | grep -Fxq pre-alpha/index.html; then
+              echo "Missing pinned browser baseline entry: $revision" >&2
+              exit 1
+            fi
+          done
       - name: Fetch immutable published17 base for approved-content scope guard
         run: |
           git fetch --no-tags --depth=1 origin b1c87408a9d77e3937d7872555b22f0f89776e83
