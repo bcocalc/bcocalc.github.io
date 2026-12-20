@@ -30,8 +30,8 @@
         <div class="welcome-top"><p class="eyebrow">MADE FOR THE FIELD</p><span class="release">FIELD WORKSPACE</span></div>
         <h1 id="home-title" tabindex="-1">A clearer view<br>of the job ahead.</h1>
         <p class="welcome-copy">One job. Each operation in reach.<br>Your measurements, with room to work.</p>
-        <div id="resume" hidden><p class="eyebrow">CURRENT JOB</p><h2 id="resume-title"></h2><p id="resume-position"></p><p class="resume-note">Your working copy stays here when you leave the workspace.</p></div>
-        <div class="welcome-actions"><button id="resume-job" class="primary" data-action="resume" hidden>Resume current job <span aria-hidden="true">&rarr;</span></button><button id="home-new-job" class="primary" data-action="new">New job</button><button data-page="library">Saved jobs</button><button data-page="references">References</button></div>
+        <div id="resume" hidden><p class="eyebrow">CURRENT JOB</p><h2 id="resume-title"></h2><p id="resume-position"></p><p class="resume-note">Your draft stays on this device. Saving to Shared Jobs is a separate action in the workspace.</p></div>
+        <div class="welcome-actions"><button id="resume-job" class="primary" data-action="resume" hidden>Resume Draft <span aria-hidden="true">&rarr;</span></button><button id="home-new-job" class="primary" data-action="new">New job</button><button data-page="library">Saved jobs</button><button data-page="references">References</button></div>
         <div class="welcome-rule"><span>01 / CHOOSE THE JOB</span><span>02 / PICK THE OPERATION</span><span>03 / WORK THE STEPS</span></div>
       </div>
     </section>
@@ -42,8 +42,8 @@
         <div class="operations-actions" role="group" aria-label="Export complete job"><button type="button" data-job-export="pdf">Print / Save PDF</button><button type="button" data-job-export="png">Download PNG</button></div>
         <section class="modern-sharing" aria-labelledby="modern-sharing-title">
           <h2 id="modern-sharing-title">Save to Shared Jobs</h2>
-          <p class="result-hint">Edits save on this device. Save Job keeps a complete local snapshot, then adds a new shared save when connected. Existing shared jobs stay unchanged.</p>
-          <button id="modern-save" type="button" disabled>Save Job</button><p id="modern-status" role="status" aria-live="polite"></p>
+          <p class="result-hint">Edits save on this device. Save to Shared Jobs keeps a complete local snapshot, then adds a new shared save when connected. Existing shared jobs stay unchanged.</p>
+          <button id="modern-save" type="button" disabled>Save to Shared Jobs</button><p id="modern-status" role="status" aria-live="polite"></p>
           <details id="modern-working-origin" hidden><summary>Original shared snapshot — unchanged</summary><div id="modern-working-origin-content"></div></details>
         </section>
         <div class="operations-heading"><h2>Operations <span id="operation-count"></span></h2><div class="operations-actions"><button class="quiet" data-action="add">+ Add operation</button><button id="rename-operation" class="quiet" data-action="rename">Rename</button><button id="delete-operation" class="quiet danger-text" data-action="delete">Delete operation</button></div></div>
@@ -77,6 +77,7 @@
   </div>
   <nav class="main-nav" aria-label="Main navigation"><button data-page="home" aria-current="page"><span aria-hidden="true">&#8962;</span>Home</button><button data-page="workspace"><span aria-hidden="true">&#9638;</span>Workspace</button><button data-page="library"><span aria-hidden="true">&#9776;</span>Saved jobs</button></nav>
   <dialog id="details-dialog"><form id="details-form"><div class="dialog-heading"><h2>Job details</h2><button type="button" data-close="details-dialog" aria-label="Close job details">&times;</button></div><div id="details-fields"></div><button class="primary" type="submit">Save details</button></form></dialog>
+  <dialog id="new-job-dialog" aria-labelledby="new-job-title"><header class="dialog-heading"><h2 id="new-job-title">Choose an operation</h2><button type="button" data-close="new-job-dialog" aria-label="Cancel new job">&times;</button></header><p>Pick what you’re doing first. You can name the job later.</p><div id="new-job-options" class="add-options"></div><div class="dialog-actions"><button type="button" data-close="new-job-dialog">Cancel</button></div></dialog>
   <dialog id="add-dialog"><div class="dialog-heading"><h2>Add an operation</h2><button data-close="add-dialog" aria-label="Close add operation">&times;</button></div><p>Each operation keeps its own measurements.</p><div class="add-options"><button data-add-type="Hot Tap">1. Hot Tap <span>Hot tap only</span></button><button data-add-type="Line Stop">2. Line Stop <span>Hot tap, line stop, then completion plug</span></button><button data-add-type="Tap &amp; Complete">3. Tap &amp; Complete <span>Hot tap, then completion plug</span></button><button data-add-type="HTP">4. HTP <span>Exact HTP chart and TCO</span></button><button data-add-type="Hi-Stop">5. Hi-Stop <span>Distinct LI, TCO, PSD and Plug Set</span></button><button data-add-type="Smart Stop">6. Smart Stop <span>Record three head lost distances</span></button></div></dialog>
   <div id="notice" role="status" hidden></div>
   <dialog id="eta-dialog" aria-labelledby="eta-title"><header class="dialog-heading"><h2 id="eta-title">Cutting time (ETA)</h2><button type="button" data-close="eta-dialog" aria-label="Close cutting time">&times;</button></header><p class="result-hint">Estimated cutting motion from cutter on pipe to BCO only. Not complete Hot Tap, Line Stop, Completion Plug, or job duration.</p><div id="eta-fields" class="form-grid" data-help-context="eta"></div><div id="eta-results" aria-live="polite" data-help-context="eta"></div></dialog>
