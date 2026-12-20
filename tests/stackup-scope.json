@@ -5,9 +5,29 @@
     "edits": []
   },
   "launch.js": {
-    "candidate": "209c423e455940957a01241a6176d74f45d91fa3e2efea43fe17b2f43169db44",
+    "candidate": "9b7706ea4048c1f9149afc274678e041a2a35cc77060082238ddeb7843507cac",
     "baseline": "058ab19129a8c0722a90f25bc84b11b533ae01410bb57450247ec4c8867d5aac",
-    "edits": []
+    "edits": [
+      [
+        100,
+        1,
+        []
+      ],
+      [
+        107,
+        23,
+        [
+          "  check();return waitReady(reg,rootProof,check);"
+        ]
+      ],
+      [
+        141,
+        1,
+        [
+          " const owner=createHandoff({rootURL:root.href,rootVersion:VERSION,appBuild:APP,defaultDestination:DESTINATION,prepareRoot,prepareChild,observeRoot:async()=>rootProof(await navigator.serviceWorker.getRegistration(root.href)),observeChild:async()=>childProof(await navigator.serviceWorker.getRegistration(target.href)),navigate:href=>location.replace(href),reloadEntry:href=>location.replace(href),stopNavigation:()=>window.stop(),onState:state=>{if(retry)retry.disabled=state==='preparing'||state==='navigation-requested';if(messages[state])say(messages[state]);},onFailure:error=>console.error('TapCalc launch preparation failed',error),onDiagnostic:row=>console.error('TapCalc late launch preparation failure',row.error)});"
+        ]
+      ]
+    ]
   },
   "manifest.json": {
     "candidate": "f9957490ecc592d767229f3bd835451b48ffd0aa75015fa6d1ec8eb6c95ca74f",
@@ -782,9 +802,29 @@
     "added": true
   },
   "tests/controlled-handoff-dom.mjs": {
-    "candidate": "aa332a1e14da2daa4a97d3c38f355b69421d4232bde7bdd6d919ee970931b0c4",
+    "candidate": "8cf6a7b755e9b1b0fc4c87d65fba0a2b856f2eb19ef1b7e3df9eb2d3331bd101",
     "baseline": "1a8c7a4716b370dfb493555ec148d05ade4cac39ffd4097a49b0491a2477921e",
-    "edits": []
+    "edits": [
+      [
+        6,
+        1,
+        [
+          "async function fixture({unsupported=false,throwNavigation=false}={}){"
+        ]
+      ],
+      [
+        11,
+        11,
+        [
+          " const sandbox={URL,MessageChannel,console:{error:(...args)=>failures.push(args)},navigator:unsupported?{}:{serviceWorker:sw},matchMedia:()=>({matches:false}),location:{href:'https://fixture.invalid/',replace:href=>{requests.push(href);if(throwNavigation)throw Error('Synthetic navigation rejected');}},document:{currentScript:{src:'https://fixture.invalid/launch.js'},getElementById:id=>controls.get(id)},window:{stop:()=>stopped++,addEventListener:(name,fn)=>events[name]=fn},setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);if(ms===20000)deadlines.add(id);return id;},clearTimeout:id=>{deadlines.delete(id);clearTimeout(id);}};"
+        ]
+      ],
+      [
+        40,
+        19,
+        []
+      ]
+    ]
   },
   "tests/controlled-handoff.mjs": {
     "candidate": "754566a539ce241bdc3a8d064dca867e3713795172711fd154f841f0bd3d892e",

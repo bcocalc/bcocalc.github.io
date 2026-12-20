@@ -98,13 +98,36 @@
  async function waitReady(reg,observe,check){
   while(true){check();const proof=await observe(reg);check();if(proof)return proof;await new Promise(resolve=>setTimeout(resolve,100));}
  }
+ let refreshingRoot=false,refreshAttempted=url.searchParams.has('worker-refresh');
  async function prepareRoot({check}){
   if(!('serviceWorker' in navigator))throw Error('This browser cannot verify an installed worker.');
   let reg=await navigator.serviceWorker.getRegistration(root.href);check();
   const proof=await rootProof(reg);check();if(proof)return proof;
   if(reg?.scope===root.href)await reg.update();
   else reg=await navigator.serviceWorker.register(new URL('./service-worker.js?v='+VERSION,root).href,{scope:root.pathname,updateViaCache:'none'});
-  check();return waitReady(reg,rootProof,check);
+  check();
+  // WebKit can miss a controller change while this document is committing.
+  // Re-enter the same launcher once if the root still has conflicting owners.
+  let mismatchSince;
+  return waitReady(reg,async registration=>{
+   const proof=await rootProof(registration);check();
+   if(proof)return proof;
+   const active=registration.active,controller=navigator.serviceWorker.controller;
+   const stale=registration.scope===root.href&&active&&controller&&
+    active.scriptURL===controller.scriptURL&&
+    (active.state==='redundant'||(active.state==='activated'&&controller.state==='activated'&&active!==controller));
+   if(!stale)mismatchSince=undefined;
+   else if(!refreshAttempted){
+    mismatchSince??=Date.now();
+    if(Date.now()-mismatchSince>=1500){
+     refreshAttempted=true;
+     refreshingRoot=true;
+     try{owner.reload();}finally{refreshingRoot=false;}
+     check();
+    }
+   }
+   return null;
+  },check);
  }
  async function prepareChild({check}){
   let reg=await navigator.serviceWorker.getRegistration(target.href);check();
@@ -116,7 +139,7 @@
   check();return waitReady(reg,childProof,check);
  }
  const messages={preparing:'Preparing your workspace...', 'navigation-requested':'Opening the calculator. If this page remains open, choose Stay on this page before retrying.',failed:'The workspace could not finish loading. Your saved jobs have not been changed. Retry online, reload this page, or open the legacy calculator directly.',held:'Staying on this page. Retry preparation when ready.',suspended:'The launch page was restored. Choose Retry preparation to continue.'};
- const owner=createHandoff({rootURL:root.href,rootVersion:VERSION,appBuild:APP,defaultDestination:DESTINATION,prepareRoot,prepareChild,observeRoot:async()=>rootProof(await navigator.serviceWorker.getRegistration(root.href)),observeChild:async()=>childProof(await navigator.serviceWorker.getRegistration(target.href)),navigate:href=>location.replace(href),reloadEntry:href=>location.replace(href),stopNavigation:()=>window.stop(),onState:state=>{if(retry)retry.disabled=state==='preparing'||state==='navigation-requested';if(messages[state])say(messages[state]);},onFailure:error=>console.error('TapCalc launch preparation failed',error),onDiagnostic:row=>console.error('TapCalc late launch preparation failure',row.error)});
+ const owner=createHandoff({rootURL:root.href,rootVersion:VERSION,appBuild:APP,defaultDestination:DESTINATION,prepareRoot,prepareChild,observeRoot:async()=>rootProof(await navigator.serviceWorker.getRegistration(root.href)),observeChild:async()=>childProof(await navigator.serviceWorker.getRegistration(target.href)),navigate:href=>location.replace(href),reloadEntry:href=>location.replace(refreshingRoot?new URL('?worker-refresh=1',href).href:href),stopNavigation:()=>window.stop(),onState:state=>{if(retry)retry.disabled=state==='preparing'||state==='navigation-requested';if(messages[state])say(messages[state]);},onFailure:error=>console.error('TapCalc launch preparation failed',error),onDiagnostic:row=>console.error('TapCalc late launch preparation failure',row.error)});
  retry?.addEventListener('click',()=>owner.start());
  document.getElementById('launch-stay')?.addEventListener('click',()=>owner.recoverRetained());
  document.getElementById('launch-reload')?.addEventListener('click',event=>{event.preventDefault();owner.reload();});
