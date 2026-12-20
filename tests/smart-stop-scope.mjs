@@ -18,7 +18,7 @@ function restoreExactResultHints(path,source){
   assert.equal(source.slice(offset,offset+after.length),after,'Exact results guidance span: '+path);
   return source.slice(0,offset)+before+source.slice(offset+after.length);
 }
-export const smartStopPaths=[...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json','tests/pre-alpha-missing-input-hints-ui.mjs'];
+export const smartStopPaths=[...Object.keys(plan.files),'tests/smart-stop-scope.mjs','tests/smart-stop-scope.json','tests/pre-alpha-missing-input-hints-ui.mjs','tests/pre-alpha-new-job-workflow-ui.mjs'];
 const exactWorkerReadiness={
   "path": "tests/pre-alpha-worker-upgrade-ui.mjs",
   "offset": 9011,
@@ -108,7 +108,154 @@ function restoreExactBuild27Tests(path,source){
   }
   return source;
 }
+// Exact New Job workflow change (choose the operation first, Resume Draft, Save to Shared Jobs label)
+// and the matching test updates, restored to the Build 27 bytes before every earlier guard runs.
+const newJobWorkflow={
+  "pre-alpha/index.html": {
+    "beforeSha256": "82e1ebccd8be18aa705eef8308a5f468d5dac4751c7391f69ddb2ff8355b972d",
+    "afterSha256": "edcdda5418e46cfad12ab3987ab5e8f8240a7225070e9f245ef2b2a55fa7c619",
+    "hunks": [
+      {
+        "offset": 2436,
+        "before": "        <div id=\"resume\" hidden><p class=\"eyebrow\">CURRENT JOB</p><h2 id=\"resume-title\"></h2><p id=\"resume-position\"></p><p class=\"resume-note\">Your working copy stays here when you leave the workspace.</p></div>\n        <div class=\"welcome-actions\"><button id=\"resume-job\" class=\"primary\" data-action=\"resume\" hidden>Resume current job <span aria-hidden=\"true\">&rarr;</span></button><button id=\"home-new-job\" class=\"primary\" data-action=\"new\">New job</button><button data-page=\"library\">Saved jobs</button><button data-page=\"references\">References</button></div>\n",
+        "after": "        <div id=\"resume\" hidden><p class=\"eyebrow\">CURRENT JOB</p><h2 id=\"resume-title\"></h2><p id=\"resume-position\"></p><p class=\"resume-note\">Your draft stays on this device. Saving to Shared Jobs is a separate action in the workspace.</p></div>\n        <div class=\"welcome-actions\"><button id=\"resume-job\" class=\"primary\" data-action=\"resume\" hidden>Resume Draft <span aria-hidden=\"true\">&rarr;</span></button><button id=\"home-new-job\" class=\"primary\" data-action=\"new\">New job</button><button data-page=\"library\">Saved jobs</button><button data-page=\"references\">References</button></div>\n"
+      },
+      {
+        "offset": 4274,
+        "before": "          <p class=\"result-hint\">Edits save on this device. Save Job keeps a complete local snapshot, then adds a new shared save when connected. Existing shared jobs stay unchanged.</p>\n          <button id=\"modern-save\" type=\"button\" disabled>Save Job</button><p id=\"modern-status\" role=\"status\" aria-live=\"polite\"></p>\n",
+        "after": "          <p class=\"result-hint\">Edits save on this device. Save to Shared Jobs keeps a complete local snapshot, then adds a new shared save when connected. Existing shared jobs stay unchanged.</p>\n          <button id=\"modern-save\" type=\"button\" disabled>Save to Shared Jobs</button><p id=\"modern-status\" role=\"status\" aria-live=\"polite\"></p>\n"
+      },
+      {
+        "offset": 10398,
+        "before": "",
+        "after": "  <dialog id=\"new-job-dialog\" aria-labelledby=\"new-job-title\"><header class=\"dialog-heading\"><h2 id=\"new-job-title\">Choose an operation</h2><button type=\"button\" data-close=\"new-job-dialog\" aria-label=\"Cancel new job\">&times;</button></header><p>Pick what you’re doing first. You can name the job later.</p><div id=\"new-job-options\" class=\"add-options\"><button type=\"button\" data-new-job-type=\"Hot Tap\">1. Hot Tap <span>Hot tap only</span></button><button type=\"button\" data-new-job-type=\"Line Stop\">2. Line Stop <span>Hot tap, line stop, then completion plug</span></button><button type=\"button\" data-new-job-type=\"Tap &amp; Complete\">3. Tap &amp; Complete <span>Hot tap, then completion plug</span></button><button type=\"button\" data-new-job-type=\"HTP\">4. HTP <span>Exact HTP chart and TCO</span></button><button type=\"button\" data-new-job-type=\"Hi-Stop\">5. Hi-Stop <span>Distinct LI, TCO, PSD and Plug Set</span></button><button type=\"button\" data-new-job-type=\"Smart Stop\">6. Smart Stop <span>Record three head lost distances</span></button></div><div class=\"dialog-actions\"><button type=\"button\" data-close=\"new-job-dialog\">Cancel</button></div></dialog>\n"
+      }
+    ]
+  },
+  "pre-alpha/workspace.mjs": {
+    "beforeSha256": "33c5e74afa56e184cc5268d1a2a2c1fae2ae5735ffeed2b818729932fcb29e27",
+    "afterSha256": "6e7905f1af54e5904d49f8677bc4db3764ae485e4881d7f996fb8771c179dc11",
+    "hunks": [
+      {
+        "offset": 39107,
+        "before": "",
+        "after": "function showNewJobPicker() {\n  // Choosing or cancelling here never changes the current draft; a new draft is created only by beginNewJob.\n  $('new-job-dialog').showModal();\n}\nfunction beginNewJob(type) {\n  if(!OPERATION_CHOICES.includes(type)||!$('new-job-dialog').open)return;\n  const job=newJob();\n  const first=job.operations[0];\n  chooseOperationType(job,first,type);\n  const entry=stepsFor(first).includes('pipe')?'pipe':(stepsFor(first)[1]||'setup');\n  rememberStage(first,entry);\n  $('new-job-dialog').close();\n  active=job;\n  stage=entry;\n  persist();\n  renderWorkspace();\n  page('workspace');\n}\n"
+      },
+      {
+        "offset": 41271,
+        "before": "  if(button.dataset.action==='new'){active=newJob();stage='setup';persist();renderWorkspace();page('workspace');editDetails();}\n",
+        "after": "  if(button.dataset.newJobType!==undefined){beginNewJob(button.dataset.newJobType);return;}\n  if(button.dataset.action==='new'){showNewJobPicker();return;}\n"
+      }
+    ]
+  },
+  "tests/pre-alpha-home.mjs": {
+    "beforeSha256": "0460a2eceb54cb199268f857b49a5ad588c332737260727aa91cc7cc6df38e6a",
+    "afterSha256": "4b4d8fb6800b3f4b15765306d9df973b2710f45ec3563b01dfa63e2049fd89b7",
+    "hunks": [
+      {
+        "offset": 9386,
+        "before": "await test('explicit New job preserves the prior job and only then creates a new draft',async()=>{const h=await harness({jobs:[job]});h.click({action:'new'});assert.equal(h.page(),'workspace');assert.notEqual(h.active().id,job.id);assert.equal(h.node('details-dialog').open,true);await h.flush();const saved=h.saved();assert.equal(saved.jobs.length,2);assert.deepEqual(saved.jobs.find(x=>x.id===job.id),job);h.travel(-1);assert.equal(h.page(),'home');assert.equal(h.node('details-dialog').open,false);});\n",
+        "after": "await test('explicit New job preserves the prior job and only then creates a new draft',async()=>{const h=await harness({jobs:[job]});h.click({action:'new'});assert.equal(h.page(),'home');assert.equal(h.node('new-job-dialog').open,true);assert.deepEqual(h.active(),job);assert.deepEqual(h.writes,[]);h.click({close:'new-job-dialog'});assert.equal(h.node('new-job-dialog').open,false);assert.equal(h.page(),'home');assert.deepEqual(h.active(),job);assert.deepEqual(h.writes,[]);h.click({newJobType:'Line Stop'});assert.deepEqual(h.active(),job,'a stale chooser click after cancel creates nothing');assert.deepEqual(h.writes,[]);h.click({action:'new'});h.click({newJobType:'Line Stop'});assert.equal(h.page(),'workspace');assert.notEqual(h.active().id,job.id);assert.equal(h.node('new-job-dialog').open,false);assert.notEqual(h.node('details-dialog').open,true);assert.equal(h.active().operations.length,1);assert.equal(h.active().operations[0].operationType,'Line Stop');assert.equal(h.active().operations[0].workspaceStage,'pipe');await h.flush();const saved=h.saved();assert.equal(saved.jobs.length,2);assert.deepEqual(saved.jobs.find(x=>x.id===job.id),job);h.travel(-1);assert.equal(h.page(),'home');assert.ok(!h.node('details-dialog').open);assert.ok(!h.node('new-job-dialog').open);});\n"
+      }
+    ]
+  },
+  "tests/pre-alpha-home-ui.mjs": {
+    "beforeSha256": "36b12dc45a081b8d07025cb66dd8d1864335647e693a0cbb16322440c10b74b6",
+    "afterSha256": "682d36adfe1e52339e09772671f01b09cf7e1b9712dd58c5af888c56cf4dec5d",
+    "hunks": [
+      {
+        "offset": 6595,
+        "before": "      const beforeNew=await readWorkspaceSnapshot(page);await activate(page.locator('#home-new-job'));assert.ok(await page.locator('#details-dialog').isVisible());\n      await activate(page.locator('[data-close=\"details-dialog\"]'));const afterNew=await readWorkspaceSnapshot(page);\n",
+        "after": "      const beforeNew=await readWorkspaceSnapshot(page);await activate(page.locator('#home-new-job'));assert.ok(await page.locator('#new-job-dialog').isVisible());\n      // Cancelling the operation chooser leaves the prior draft and storage untouched.\n      await activate(page.locator('#new-job-dialog .dialog-actions [data-close=\"new-job-dialog\"]'));assert.ok(!(await page.locator('#new-job-dialog').isVisible()));assert.ok(await page.locator('#home').isVisible());\n      assert.deepEqual(await readWorkspaceSnapshot(page),beforeNew);\n      await activate(page.locator('#home-new-job'));await activate(page.locator('[data-new-job-type=\"Hot Tap\"]'));assert.ok(await page.locator('#job-workspace').isVisible());assert.ok(!(await page.locator('#details-dialog').isVisible()));\n      const afterNew=await readWorkspaceSnapshot(page);\n"
+      }
+    ]
+  },
+  "tests/launch-branding-ui.mjs": {
+    "beforeSha256": "890215b2b8f9ca18457598ca5eb163c12063cfee7c59f6ca69ee7183447b0e03",
+    "afterSha256": "46617b0a1036f7c70c3519de187757c6f17fd7d377c351d3304117ceb8598a1e",
+    "hunks": [
+      {
+        "offset": 1795,
+        "before": "  await activate(page.locator('#home-new-job'));await page.locator('#details-dialog').waitFor({state:'visible'});await activate(page.locator('#details-dialog [data-close=\"details-dialog\"]'));await waitForWorkspaceSave(page);assert.equal(await page.locator('#job-origin').textContent(),'LOCAL WORKING COPY');\n",
+        "after": "  await activate(page.locator('#home-new-job'));await page.locator('#new-job-dialog').waitFor({state:'visible'});await activate(page.locator('[data-new-job-type=\"Hot Tap\"]'));await waitForWorkspaceSave(page);assert.equal(await page.locator('#job-origin').textContent(),'LOCAL WORKING COPY');\n"
+      }
+    ]
+  },
+  "tests/pre-alpha-families-ui.mjs": {
+    "beforeSha256": "5ec506a61df312548e423470308484343177d75578a5d462a2ca910ad6a6b26d",
+    "afterSha256": "00600f04ef85211ea94a8cd3fad5ca87d3f2b6a7a6fe08596a672d6ec740b24d",
+    "hunks": [
+      {
+        "offset": 4847,
+        "before": "  await activate(page.locator('[data-action=\"new\"]').first());await page.locator('[data-detail=\"jobDescription\"]').fill('Fresh synthetic families');await activate(page.locator('#details-form [type=\"submit\"]'));\n  await page.locator('[data-field=\"operationType\"]').selectOption('HTP');await activate(page.locator('[data-step=\"htp\"]'));\n",
+        "after": "  await activate(page.locator('[data-action=\"new\"]').first());await activate(page.locator('[data-new-job-type=\"Hot Tap\"]'));await activate(page.locator('[data-action=\"details\"]').first());await page.locator('[data-detail=\"jobDescription\"]').fill('Fresh synthetic families');await activate(page.locator('#details-form [type=\"submit\"]'));\n  await activate(page.locator('[data-step=\"setup\"]'));await page.locator('[data-field=\"operationType\"]').selectOption('HTP');await activate(page.locator('[data-step=\"htp\"]'));\n"
+      }
+    ]
+  },
+  "tests/pre-alpha-mco-ui.mjs": {
+    "beforeSha256": "eafaaa21566044eb7772e58ca9014445d7a35e7f9aa7c9f38bbd877c9907e805",
+    "afterSha256": "660fa9eae52acafd16c8a5e75d0062910eae80c396a7167c272717cc9e32b4d5",
+    "hunks": [
+      {
+        "offset": 8384,
+        "before": "",
+        "after": "      await activate(page.locator('[data-new-job-type=\"Hot Tap\"]'));\n      await activate(page.locator('[data-action=\"details\"]').first());\n"
+      }
+    ]
+  },
+  "tests/release-check.mjs": {
+    "beforeSha256": "25af25cfa8906b5f37692dfe4827140308084da62e34e131eb02df34056f17cb",
+    "afterSha256": "39ad47aab407bf9a8c8df03ad728c4dc8fdb7a6e682b8f8857ffb6c64d387425",
+    "hunks": [
+      {
+        "offset": 2985,
+        "before": "",
+        "after": "    checks.push(['pre-alpha-new-job-workflow-ui.mjs', { TAPCALC_BROWSER: browser }]);\n"
+      }
+    ]
+  }
+};
+function restoreExactNewJobWorkflow(path,source){
+  const file=newJobWorkflow[path];
+  if(!file||hash(source)!==file.afterSha256)return source;
+  for(const hunk of [...file.hunks].reverse()){
+    assert.equal(source.slice(hunk.offset,hunk.offset+hunk.after.length),hunk.after,'Exact New Job workflow span: '+path);
+    source=source.slice(0,hunk.offset)+hunk.before+source.slice(hunk.offset+hunk.after.length);
+  }
+  assert.equal(hash(source),file.beforeSha256,'New Job workflow inverse restores Build 27 source: '+path);
+  return source;
+}
+// Exact Build 28 release identity: only the build number moved (27 -> 28). The Build 27 tree
+// (main plus the reviewed New Job workflow) contains no Build 28 tokens, so this inverse is
+// one-to-one; it runs first, then every earlier guard sees the reviewed Build 27 bytes.
+const build28Identity=[['pre-alpha'+28,'pre-alpha'+27],['BUILD '+28,'BUILD '+27],['build '+28,'build '+27]];
+const build28Tests={
+  "tests/pre-alpha-pivot-setup.mjs": {
+    "beforeSha256": "09d343ba58e301b4adc281da3ee436f209825f53743bae8709eb4754e677c628",
+    "afterSha256": "87a6d653c9ed0da11b4430988d69bddc9bf12a05dff830d2ce94df3285111da6",
+    "hunks": [
+      {
+        "offset": 8649,
+        "before": "eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+27,'pre-alpha'+26)).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');\n",
+        "after": "eq(createHash('sha256').update(readFileSync(new URL('../pre-alpha/reference-helpers.mjs',import.meta.url),'utf8').replaceAll('pre-alpha'+28,'pre-alpha'+26)).digest('hex'),'3bdcefe680b912b97f52d4e14090742048301aed634d1d33664fa42c4261fbe4');\n"
+      }
+    ]
+  }
+};
+function restoreExactBuild28(path,source){
+  for(const [current,prior] of build28Identity)source=source.replaceAll(current,prior);
+  const file=build28Tests[path];
+  if(!file||hash(source)!==file.afterSha256)return source;
+  for(const hunk of [...file.hunks].reverse()){
+    assert.equal(source.slice(hunk.offset,hunk.offset+hunk.after.length),hunk.after,'Exact Build 28 test span: '+path);
+    source=source.slice(0,hunk.offset)+hunk.before+source.slice(hunk.offset+hunk.after.length);
+  }
+  assert.equal(hash(source),file.beforeSha256,'Build 28 test inverse restores Build 27 source: '+path);
+  return source;
+}
 export function restoreSmartStop(path,source){
+  source=restoreExactBuild28(path,source);
+  source=restoreExactNewJobWorkflow(path,source);
   source=restoreExactReleaseIdentity(source);
   source=restoreExactBuild27Tests(path,source);
   source=restoreExactBaselineWorkflow(path,source);

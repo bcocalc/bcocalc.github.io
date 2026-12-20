@@ -38,8 +38,8 @@ try{
    assert.deepEqual(actual,expected);
   };
   step='new HTP';await launch();await page.goto(base+'/pre-alpha/');await page.waitForFunction(()=>document.getElementById('connection').textContent.includes('Connected'));
-  await activate(page.locator('[data-action="new"]').first());await page.locator('[data-detail="jobDescription"]').fill('Fresh synthetic families');await activate(page.locator('#details-form [type="submit"]'));
-  await page.locator('[data-field="operationType"]').selectOption('HTP');await activate(page.locator('[data-step="htp"]'));
+  await activate(page.locator('[data-action="new"]').first());await activate(page.locator('[data-new-job-type="Hot Tap"]'));await activate(page.locator('[data-action="details"]').first());await page.locator('[data-detail="jobDescription"]').fill('Fresh synthetic families');await activate(page.locator('#details-form [type="submit"]'));
+  await activate(page.locator('[data-step="setup"]'));await page.locator('[data-field="operationType"]').selectOption('HTP');await activate(page.locator('[data-step="htp"]'));
   assert.equal(await page.locator('[data-step="tap"],[data-step="stop"],[data-step="plug"],[data-step="pipe"]').count(),0);
   await page.locator('[data-field="htpPipeSize"]').selectOption('6');for(const [key,value]of Object.entries({htpMd:'10 1/2',htpLd:'-1/2',htpPtc:'1 1/4'}))await page.locator('[data-field="'+key+'"]').fill(value);
   await page.locator('[data-field="htpLdSign"]').selectOption('-');await page.locator('[data-field="htpMachine"]').selectOption('660');

@@ -24,7 +24,7 @@ try{
       {id:'east',label:'East Side',operationType:'Line Stop',workspaceStage:'tap',state},
       {id:'west',label:'West Side',operationType:'Line Stop',workspaceStage:'tap',state:{...state,md:'11'}}
     ]}});
-    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha27',activeId:job.id,jobs:[job]}));},{job:fixture,key:STORAGE_KEY});
+    await page.addInitScript(({job,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({build:'pre-alpha28',activeId:job.id,jobs:[job]}));},{job:fixture,key:STORAGE_KEY});
     await page.goto(base+'/pre-alpha/#workspace');
     const input=page.locator('[data-field="v3LineStopActualPopInput"]');
     const apply=page.getByRole('button',{name:'Apply actual POP',exact:true});

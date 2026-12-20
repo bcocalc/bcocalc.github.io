@@ -60,6 +60,7 @@ if (!args.includes('--unit-only')) {
     checks.push(['pre-alpha-presentation-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-hot-tap-ld-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-missing-input-hints-ui.mjs', { TAPCALC_BROWSER: browser }]);
+    checks.push(['pre-alpha-new-job-workflow-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-mco-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-exports-ui.mjs', { TAPCALC_BROWSER: browser }]);
     checks.push(['pre-alpha-worksheet-deferred-ui.mjs', { TAPCALC_BROWSER: browser }]);

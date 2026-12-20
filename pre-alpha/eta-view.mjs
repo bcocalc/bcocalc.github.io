@@ -1,7 +1,7 @@
-import {ETA_MACHINES,etaFor,formatEta} from './eta.mjs?v=pre-alpha27';
-import {number} from './model.mjs?v=pre-alpha27';
+import {ETA_MACHINES,etaFor,formatEta} from './eta.mjs?v=pre-alpha28';
+import {number} from './model.mjs?v=pre-alpha28';
 
-import {inchText,inchMarkup} from './measurement-format.mjs?v=pre-alpha27';
+import {inchText,inchMarkup} from './measurement-format.mjs?v=pre-alpha28';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
