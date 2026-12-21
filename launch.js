@@ -1,7 +1,7 @@
 // Controlled launch owner only. Never reads or writes jobs or browser storage.
 (function(){
  'use strict';
- const APP='pre-alpha29',VERSION='launch-'+APP+'-2',DESTINATION='modern',script=document.currentScript,root=new URL('./',script?.src||location.href),url=new URL(location.href),legacy=new URL('./measurement-card.html',root);
+ const APP='pre-alpha30',VERSION='launch-'+APP+'-2',DESTINATION='modern',script=document.currentScript,root=new URL('./',script?.src||location.href),url=new URL(location.href),legacy=new URL('./measurement-card.html',root);
  const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
  if(url.pathname===legacy.pathname){
   if(url.searchParams.get('legacy')==='1'||!standalone)return;

@@ -1,4 +1,4 @@
-const BUILD = 'pre-alpha29';
+const BUILD = 'pre-alpha30';
 const PREFIX = 'tapcalc-pre-alpha-';
 const CACHE = PREFIX + BUILD + '-smart-stop1';
 const scope = new URL('./', self.location.href);

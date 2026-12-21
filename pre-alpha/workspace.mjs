@@ -1,18 +1,18 @@
-import {createWorkspaceStore,WORKSPACE_KEY} from './workspace-store.mjs?v=pre-alpha29';
-import {installModernSharing} from './modern-ui.mjs?v=pre-alpha29';
-import {createSharedLibrary} from './shared-library.mjs?v=pre-alpha29';
-import {PRODUCTION_MODERN_BINDING} from './modern-sharing-config.mjs?v=pre-alpha29';
-import {installExports} from './exports.mjs?v=pre-alpha29';
-import {FIELD_HELP,installHelp} from './help.mjs?v=pre-alpha29';
-import {measurementHelpMarkup} from './measurement-help.mjs?v=pre-alpha29';
-import {installMeasurementFigures} from './measurement-figures.mjs?v=pre-alpha29';
-import {initAuxiliary} from './auxiliary.mjs?v=pre-alpha29';
-import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha29';
-import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha29';
-import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha29';
-import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha29';
-import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,SMART_STOP_INPUTS,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha29';
-import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha29';
+import {createWorkspaceStore,WORKSPACE_KEY} from './workspace-store.mjs?v=pre-alpha30';
+import {installModernSharing} from './modern-ui.mjs?v=pre-alpha30';
+import {createSharedLibrary} from './shared-library.mjs?v=pre-alpha30';
+import {PRODUCTION_MODERN_BINDING} from './modern-sharing-config.mjs?v=pre-alpha30';
+import {installExports} from './exports.mjs?v=pre-alpha30';
+import {FIELD_HELP,installHelp} from './help.mjs?v=pre-alpha30';
+import {measurementHelpMarkup} from './measurement-help.mjs?v=pre-alpha30';
+import {installMeasurementFigures} from './measurement-figures.mjs?v=pre-alpha30';
+import {initAuxiliary} from './auxiliary.mjs?v=pre-alpha30';
+import {etaResultPanel,etaSummary} from './eta-view.mjs?v=pre-alpha30';
+import {createOriginTracker,worksheetMarkup,historicalMcoMarkup,historicalRodMcoMarkup,historicalFamilyMarkup,matchingJobs,jobRowsMarkup} from './presentation.mjs?v=pre-alpha30';
+import {HTP_CHART,HTP_INPUTS,HISTOP_INPUTS,htpChartRow} from './families.mjs?v=pre-alpha30';
+import {operationWarnings,reviewSections,STAGE_TITLES} from './review.mjs?v=pre-alpha30';
+import {actualPopInputKey,actualPopEligible,actualPopFor,calculatedPop,applyActualPop,resetActualPop,SMART_STOP_INPUTS,BUILD,STORAGE_KEY,THEME_KEY,OPERATION_CHOICES,MACHINE_OPTIONS,lineStopMdIsManual,setOperationMeasurement,initializeLineStopMd,hotTapWarnings,migratePipeSource,stageFor,rememberStage,chooseOperationType,renameOperation,deleteOperation,pipeSizes,pipeSchedules,choosePipeSelection,normalizeJob,getDeviceJobs,newJob,operationType,stepsFor,resultsFor,geometry,pipeOD,number,familyStage} from './model.mjs?v=pre-alpha30';
+import {inchMarkup,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha30';
 const $ = id => document.getElementById(id);
 installMeasurementFigures(document);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -44,7 +44,7 @@ const fields = {
 const details = [['jobDescription','Job name'],['jobClient','Customer'],['jobLocation','Location'],['jobNumber','Job number'],['jobDate','Date','date'],['jobTechnician','Technician'],['machineType','Machine','machine'],['jobNotes','Notes','textarea']];
 let jobs=[],active=null,stage='setup',source='shared',shared=[],visibleLimit=30;
 let connectionBusy=false, noticeTimer;
-let pendingDeleteId=null;
+let pendingDeleteId=null, nextCheck=null;
 let auxiliary,modernSharing,sharedLibrary,currentPage='home';
 const scrollPositions={};
 function notify(message) {
@@ -247,7 +247,7 @@ function renderWorkspace() {
   $('delete-operation').disabled=!op;
   $('empty-operations').hidden=!!op;
   $('measurement-workspace').hidden=!op;
-  if(!op)return;
+  if(!op){renderNextCheck(null);return;}
   const steps=stepsFor(op);
   stage=stageFor(op);
   $('measurement-workspace').dataset.helpContext=stage;
@@ -317,8 +317,38 @@ function actualPopMarkup(op) {
   const actual=actualPopFor(op),draft=number(op.state[actualPopInputKey(op)]);
   return '<section class="actual-pop-panel" aria-label="Actual POP adjustment"><p>Calculated POP: <strong data-calculated-pop>'+inchMarkup(calculatedPop(op))+'</strong></p><p data-actual-pop-status role="status">'+(actual===null?'Using calculated POP.':'Applied actual POP: '+format(actual)+' in. Downstream Hot Tap results use this reading until reset.')+'</p><button type="button" data-actual-pop-apply'+(!Number.isFinite(draft)?' disabled':'')+'>Apply actual POP</button> <button type="button" data-actual-pop-reset'+(actual===null?' disabled':'')+'>Use calculated POP</button>'+(String(op.state[actualPopInputKey(op)]??'').trim()&&!Number.isFinite(draft)?'<p role="alert">Actual POP must be a valid number or fraction.</p>':'')+'</section>';
 }
+function renderNextCheck(op){
+  const button=$('next-check');
+  nextCheck=null;
+  if(op){
+    const steps=stepsFor(op);
+    const checks=operationWarnings(op,active.sharedState.machineType);
+    for(const step of steps){
+      const checkFields=checks.filter(check=>(check.fieldStage??check.stage)===step).flatMap(check=>check.fields||[]);
+      const field=fields[step]?.find(([key])=>checkFields.includes(key));
+      if(field){nextCheck={step,key:field[0],text:(field[2]==='htp-size'?'Choose ':'Enter ')+field[1],optional:false};break;}
+    }
+    if(!nextCheck&&steps.includes('tap')&&!String(op.state.bcoCutterID??'').trim()){
+      nextCheck={step:'pipe',key:'bcoCutterID',text:'Coupon free needs Cutter I.D.',optional:true};
+    }
+  }
+  button.hidden=!nextCheck;
+  if(!nextCheck)return;
+  $('next-check-label').textContent=nextCheck.optional?'Optional':'Next to check';
+  $('next-check-text').textContent=nextCheck.text;
+}
+$('next-check').addEventListener('click',()=>{
+  const target=nextCheck;
+  if(!target)return;
+  if(stage!==target.step)goToStage(target.step);
+  const field=$('data-field'+target.key);
+  if(!field||field.disabled||field.getClientRects().length===0)return;
+  field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  field.focus({preventScroll:true});
+});
 function renderResults() {
   const op=operation(); if(!op)return;
+  renderNextCheck(op);
   if(stage==='htp'){
     const profile=$('data-fieldhtpMachine');if(profile)profile.value=String(op.state.htpMachine??'360');
   }

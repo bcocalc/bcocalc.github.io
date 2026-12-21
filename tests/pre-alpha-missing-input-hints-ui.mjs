@@ -47,7 +47,7 @@ const server=spawn(process.execPath,['tests/sync-preview.mjs'],{stdio:['ignore',
 let browser;
 try{
   const url=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Preview timeout')),10000);server.stdout.on('data',data=>{const match=String(data).match(/http:\/\/127\.0\.0\.1:\d+/);if(match){clearTimeout(timer);resolve(match[0]);}});});
-  browser=await pw[engine].launch({headless:true,...(engine==='chromium'&&!process.env.CI?{channel:'chrome'}:{})});
+  browser=await pw[engine].launch({headless:true,...(engine==='chromium'&&process.env.TAPCALC_CHROMIUM_PATH?{executablePath:process.env.TAPCALC_CHROMIUM_PATH}:engine==='chromium'&&!process.env.CI?{channel:'chrome'}:{})});
   for(const mobile of [true,false]){
     const device=mobile?'phone':'desktop';
     const context=await browser.newContext({...mobile?pw.devices['iPhone 13']:{viewport:{width:1280,height:900}},serviceWorkers:'block'});
@@ -59,7 +59,7 @@ try{
     await page.addInitScript(old=>{if(!localStorage.getItem('measurementCardHistoryV1'))localStorage.setItem('measurementCardHistoryV1',old);},stored);
     await page.goto(url+'/pre-alpha/');
     await page.waitForFunction(()=>document.getElementById('connection').textContent.includes('Connected'));
-    // The visible build label matches the synchronized release identity (e.g. pre-alpha29 -> BUILD 29).
+    // The visible build label matches the synchronized release identity (e.g. pre-alpha30 -> BUILD 30).
     assert.equal((await page.locator('.edition').first().textContent()).trim(),'BUILD '+BUILD.replace(/^pre-alpha/,''),device+': visible build label');
     let opened='';
     for(const item of cases){
@@ -84,6 +84,44 @@ try{
       if(hints.some(text=>pointsToWarnings.test(text)))assert.ok(warnings>0,label+': hint points to warnings but none are visible');
       if(item.warning)assert.ok(warnings>0,label+': expected a visible warning');
     }
+    // Go through the actual workspace, including touch, and verify focus and the next field.
+    const shortcut=page.locator('#next-check');
+    const focused=()=>page.evaluate(()=>document.activeElement.dataset.field);
+    const openFixture=async id=>{
+      await activate(page.locator('.main-nav [data-page="library"]'));
+      await activate(page.locator('[data-source="device"]'));
+      await activate(page.locator('.job-card[data-job="'+id+'"]'));
+      await page.locator('#measurement-workspace').waitFor();
+    };
+    await activate(page.locator('[data-step="review"]'));
+    assert.match(await shortcut.innerText(),/Next to check\s+Enter Actual pipe O.D./);
+    await activate(shortcut);
+    assert.equal(await focused(),'preAlphaPipeOD',device+': Review shortcut focuses exact field');
+    assert.equal(await page.locator('[data-step="pipe"]').getAttribute('aria-current'),'step');
+    await page.locator('[data-field="preAlphaPipeOD"]').fill('12.75');
+    assert.match(await shortcut.innerText(),/Next to check\s+Enter Pipe I.D./);
+    await activate(shortcut);
+    assert.equal(await focused(),'bcoPipeID',device+': same-step shortcut focuses next field');
+    await page.locator('[data-field="bcoPipeID"]').fill('12');
+    await page.locator('[data-field="bcoCutterOD"]').fill('11');
+    assert.match(await shortcut.innerText(),/Next to check\s+Enter Measured distance/);
+    await openFixture('hot-no-cutter-id');
+    assert.match(await shortcut.innerText(),/Next to check\s+Enter Measured distance/,device+': required takes priority over coupon free');
+    await activate(shortcut);
+    assert.equal(await focused(),'md',device+': shortcut changes step and focuses MD');
+    await page.locator('[data-field="md"]').fill('10');
+    await page.locator('[data-field="ptc"]').fill('1');
+    await page.locator('[data-field="start"]').fill('2');
+    assert.match(await shortcut.innerText(),/Optional\s+Coupon free needs Cutter I.D./);
+    await activate(shortcut);
+    assert.equal(await focused(),'bcoCutterID');
+    await page.locator('[data-field="bcoCutterID"]').fill('9');
+    await shortcut.waitFor({state:'hidden'});
+    await openFixture('hot-complete');
+    await shortcut.waitFor({state:'hidden'});
+    await openFixture('hs-blank');
+    await activate(shortcut);
+    assert.equal(await focused(),'preAlphaPipeOD');
     assert.deepEqual(errors,[],device+': page errors');
     assert.deepEqual(writes,[],device+': non-GET /v1 requests');
     assert.deepEqual(external,[],device+': requests left the isolated fixture');

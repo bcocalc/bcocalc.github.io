@@ -1,6 +1,6 @@
-import {etaFor} from './eta.mjs?v=pre-alpha29';
-import {actualPopFor,calculatedPop,geometry,pipeOD,number,stepsFor,resultsFor,hotTapWarnings,pipeSourceWarning,hotTapLostDistance,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha29';
-import {HTP_INPUTS,HISTOP_INPUTS,familyWarnings,hiStopPipeOD,htpChartRow} from './families.mjs?v=pre-alpha29';
+import {etaFor} from './eta.mjs?v=pre-alpha30';
+import {actualPopFor,calculatedPop,geometry,pipeOD,number,stepsFor,resultsFor,hotTapWarnings,pipeSourceWarning,hotTapLostDistance,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha30';
+import {HTP_INPUTS,HISTOP_INPUTS,familyWarnings,hiStopPipeOD,htpChartRow} from './families.mjs?v=pre-alpha30';
 
 export const STAGE_TITLES={pipe:'Pipe & cutter',tap:'Hot Tap',stop:'Line Stop',smartStop:'Smart Stop',plug:'Completion Plug',htp:'HTP',hiStop:'Hi-Stop',saved:'Saved measurements',eta:'Cutting time (ETA)'};
 const INPUTS={
@@ -22,14 +22,14 @@ export function operationWarnings(operation,machineName='') {
     if(family==='htp'&&htpChartRow(state)){const eta=etaFor(operation,machineName);if(eta.issue)checks.push({stage:'htp',code:'htp-eta',message:eta.issue,kind:'warning'});}
     return checks;
   }
-  const add=(stage,code,message,kind='warning')=>warnings.push({stage,code,message,kind});
+  const add=(stage,code,message,kind='warning',fields)=>warnings.push({stage,code,message,kind,...(fields?{fields}:{})});
   if(steps.includes('saved')) {
     add('saved','unsupported','Equipment-specific calculations are not connected in this workspace. Saved values are for review only.');
     return warnings;
   }
   if(steps.includes('smartStop')) {
     for (const [key,label] of SMART_STOP_INPUTS) {
-      if(!has(state[key]))add('smartStop','missing-'+key,label+' has not been entered.','missing');
+      if(!has(state[key]))add('smartStop','missing-'+key,label+' has not been entered.','missing',[key]);
       else if(!finite(state[key]))add('smartStop','invalid-'+key,label+' must be a valid number or fraction.');
     }
     add('smartStop','manual-record-only','Manual record only. No travel calculation or isolation verification.','info');
@@ -43,7 +43,7 @@ export function operationWarnings(operation,machineName='') {
     if(override) required=[manualKey];
     const definitions=override?[[manualKey,'Manual lower in'],...INPUTS[stage].filter(([key])=>['lsTravel','lsMachineTravel'].includes(key))]:INPUTS[stage];
     const missing=definitions.filter(([key])=>required.includes(key)&&(key==='preAlphaPipeOD'?!Number.isFinite(g.od)&&!has(state.preAlphaPipeOD):!has(state[key])));
-    if(missing.length) add(stage,'missing-inputs','Enter '+missing.map(([,label])=>label).join(', ')+'.','missing');
+    if(missing.length) add(stage,'missing-inputs','Enter '+missing.map(([,label])=>label).join(', ')+'.','missing',missing.map(([key])=>key));
     for(const [key,label] of definitions) {
       const value=valueFor(state,key);
       if(has(value)&&!finite(value)&&!(key==='preAlphaPipeOD'&&Number.isNaN(value))) add(stage,'invalid-'+key,label+' must be a valid number or fraction.');
