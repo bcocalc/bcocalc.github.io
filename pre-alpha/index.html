@@ -49,6 +49,7 @@
         <div class="operations-heading"><h2>Operations <span id="operation-count"></span></h2><div class="operations-actions"><button class="quiet" data-action="add">+ Add operation</button><button id="rename-operation" class="quiet" data-action="rename">Rename</button><button id="delete-operation" class="quiet danger-text" data-action="delete">Delete operation</button></div></div>
         <nav id="operations" aria-label="Job operations"></nav>
         <section id="empty-operations" class="empty-state" hidden><h2>No operations yet.</h2><p>Your job details remain in this working copy. Add an operation to start entering measurements.</p><button class="primary" data-action="add">+ Add operation</button></section>
+        <button id="next-check" type="button" hidden><span id="next-check-label"></span><strong id="next-check-text"></strong><span aria-hidden="true">→</span></button>
         <div id="measurement-workspace" class="work-layout">
           <aside class="journey"><p class="eyebrow">WORK THROUGH THE JOB</p><nav id="steps" aria-label="Measurement steps"></nav><p class="journey-note">Browse any step.<br>Your measurements stay with this operation.</p></aside>
           <section class="measurement-area" aria-labelledby="step-title">

@@ -3,10 +3,12 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {restoreBeforeNextCheck,nextCheckPaths} from './next-check-scope.mjs';
 const plan=JSON.parse(readFileSync(new URL('./stackup-scope.json',import.meta.url),'utf8'));
 const hash=s=>createHash('sha256').update(s).digest('hex');
-export const stackupPaths=['tests/stackup-scope.mjs','tests/stackup-scope.json',...Object.keys(plan)];
+export const stackupPaths=['tests/stackup-scope.mjs','tests/stackup-scope.json',...Object.keys(plan),...nextCheckPaths];
 export function restoreBuild28(path,source){
+  source=restoreBeforeNextCheck(path,source);
   if(!Object.hasOwn(plan,path))return source;
   const entry=plan[path];
   assert.equal(hash(source),entry.candidate,'Exact Build 29 candidate: '+path);

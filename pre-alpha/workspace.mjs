@@ -44,7 +44,7 @@ const fields = {
 const details = [['jobDescription','Job name'],['jobClient','Customer'],['jobLocation','Location'],['jobNumber','Job number'],['jobDate','Date','date'],['jobTechnician','Technician'],['machineType','Machine','machine'],['jobNotes','Notes','textarea']];
 let jobs=[],active=null,stage='setup',source='shared',shared=[],visibleLimit=30;
 let connectionBusy=false, noticeTimer;
-let pendingDeleteId=null;
+let pendingDeleteId=null, nextCheck=null;
 let auxiliary,modernSharing,sharedLibrary,currentPage='home';
 const scrollPositions={};
 function notify(message) {
@@ -247,7 +247,7 @@ function renderWorkspace() {
   $('delete-operation').disabled=!op;
   $('empty-operations').hidden=!!op;
   $('measurement-workspace').hidden=!op;
-  if(!op)return;
+  if(!op){renderNextCheck(null);return;}
   const steps=stepsFor(op);
   stage=stageFor(op);
   $('measurement-workspace').dataset.helpContext=stage;
@@ -317,8 +317,38 @@ function actualPopMarkup(op) {
   const actual=actualPopFor(op),draft=number(op.state[actualPopInputKey(op)]);
   return '<section class="actual-pop-panel" aria-label="Actual POP adjustment"><p>Calculated POP: <strong data-calculated-pop>'+inchMarkup(calculatedPop(op))+'</strong></p><p data-actual-pop-status role="status">'+(actual===null?'Using calculated POP.':'Applied actual POP: '+format(actual)+' in. Downstream Hot Tap results use this reading until reset.')+'</p><button type="button" data-actual-pop-apply'+(!Number.isFinite(draft)?' disabled':'')+'>Apply actual POP</button> <button type="button" data-actual-pop-reset'+(actual===null?' disabled':'')+'>Use calculated POP</button>'+(String(op.state[actualPopInputKey(op)]??'').trim()&&!Number.isFinite(draft)?'<p role="alert">Actual POP must be a valid number or fraction.</p>':'')+'</section>';
 }
+function renderNextCheck(op){
+  const button=$('next-check');
+  nextCheck=null;
+  if(op){
+    const steps=stepsFor(op);
+    const checks=operationWarnings(op,active.sharedState.machineType);
+    for(const step of steps){
+      const checkFields=checks.filter(check=>(check.fieldStage??check.stage)===step).flatMap(check=>check.fields||[]);
+      const field=fields[step]?.find(([key])=>checkFields.includes(key));
+      if(field){nextCheck={step,key:field[0],text:(field[2]==='htp-size'?'Choose ':'Enter ')+field[1],optional:false};break;}
+    }
+    if(!nextCheck&&steps.includes('tap')&&!String(op.state.bcoCutterID??'').trim()){
+      nextCheck={step:'pipe',key:'bcoCutterID',text:'Coupon free needs Cutter I.D.',optional:true};
+    }
+  }
+  button.hidden=!nextCheck;
+  if(!nextCheck)return;
+  $('next-check-label').textContent=nextCheck.optional?'Optional':'Next to check';
+  $('next-check-text').textContent=nextCheck.text;
+}
+$('next-check').addEventListener('click',()=>{
+  const target=nextCheck;
+  if(!target)return;
+  if(stage!==target.step)goToStage(target.step);
+  const field=$('data-field'+target.key);
+  if(!field||field.disabled||field.getClientRects().length===0)return;
+  field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  field.focus({preventScroll:true});
+});
 function renderResults() {
   const op=operation(); if(!op)return;
+  renderNextCheck(op);
   if(stage==='htp'){
     const profile=$('data-fieldhtpMachine');if(profile)profile.value=String(op.state.htpMachine??'360');
   }

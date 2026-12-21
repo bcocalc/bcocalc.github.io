@@ -1,0 +1,133 @@
+{
+  "pre-alpha/families.mjs": {
+    "candidate": "5c4019a78d7f18a35e21566a49f08168ae5e700b8308a44438269599341b741e",
+    "baseline": "489419ce7a85e9f24e8e00b5d672244d7bf2a7032bdbf38a83c011776d96bdf7",
+    "edits": [
+      [
+        32,
+        1,
+        [
+          "  const add=(code,message,kind='warning')=>warnings.push({stage:family,code,message,kind});"
+        ]
+      ],
+      [
+        35,
+        1,
+        [
+          "  if(missing.length)add('missing-inputs','Enter '+missing.map(([,label])=>label).join(', ')+'.','missing');"
+        ]
+      ],
+      [
+        38,
+        1,
+        [
+          "    if(!htpChartRow(state))add('htp-chart','Choose one of the eight exact HTP chart rows. Unlisted sizes have no HTP calculation.');"
+        ]
+      ],
+      [
+        46,
+        1,
+        [
+          "    if(!Number.isFinite(pod))add('histop-pod','Enter a valid actual pipe O.D. in Pipe & cutter for Hi-Stop POD.');"
+        ]
+      ]
+    ]
+  },
+  "pre-alpha/index.html": {
+    "candidate": "1ea5b85c1b7434dff06093a6e6799256cce60fc8c082f9dc6203dbe00a65a600",
+    "baseline": "5b270a701b928d4155f08c2c8d8201b816e9c0925a136b85c9c39ec4741822ce",
+    "edits": [
+      [
+        51,
+        1,
+        []
+      ]
+    ]
+  },
+  "pre-alpha/review.mjs": {
+    "candidate": "09f883767dc77308c1d8784136a8015726251442c0bec9ea17cad4437ed2ad62",
+    "baseline": "f29214a76547a5100a6954b80e6c013a9daadfbf08e4ee7e1e8def2ceda8eb6d",
+    "edits": [
+      [
+        24,
+        1,
+        [
+          "  const add=(stage,code,message,kind='warning')=>warnings.push({stage,code,message,kind});"
+        ]
+      ],
+      [
+        31,
+        1,
+        [
+          "      if(!has(state[key]))add('smartStop','missing-'+key,label+' has not been entered.','missing');"
+        ]
+      ],
+      [
+        45,
+        1,
+        [
+          "    if(missing.length) add(stage,'missing-inputs','Enter '+missing.map(([,label])=>label).join(', ')+'.','missing');"
+        ]
+      ]
+    ]
+  },
+  "pre-alpha/workspace.css": {
+    "candidate": "ccb28fd5f57a6e694b1c8dc3de7a9eebf720ff10a0997f68b309ee7bfd2c4d5c",
+    "baseline": "6dd5c7bb1f51f48446c4ae8cf0f68bc74e69b2623e104dc7c9a9b4af9d3f6491",
+    "edits": [
+      [
+        112,
+        3,
+        []
+      ]
+    ]
+  },
+  "pre-alpha/workspace.mjs": {
+    "candidate": "9d8510536c55a14211c7cb1a344a017728635da5cfb81b360c73d50c849f4259",
+    "baseline": "e2337b684b9f56416eec66159a0255b7b8afc7a6b00f04070f5f6f6477b3b452",
+    "edits": [
+      [
+        46,
+        1,
+        [
+          "let pendingDeleteId=null;"
+        ]
+      ],
+      [
+        249,
+        1,
+        [
+          "  if(!op)return;"
+        ]
+      ],
+      [
+        319,
+        29,
+        []
+      ],
+      [
+        350,
+        1,
+        []
+      ]
+    ]
+  },
+  "tests/pre-alpha-missing-input-hints-ui.mjs": {
+    "candidate": "b40c92bd4a64bdbec76bca5f1f0161d0a476554cd24e51525ec02019d5a352eb",
+    "baseline": "3bc67080262d1f23e7fb15bcffe63265afc0467c640c2d58bd9db6802a7e681f",
+    "edits": [
+      [
+        49,
+        1,
+        [
+          "  browser=await pw[engine].launch({headless:true,...(engine==='chromium'&&!process.env.CI?{channel:'chrome'}:{})});"
+        ]
+      ],
+      [
+        86,
+        38,
+        []
+      ]
+    ]
+  }
+}
