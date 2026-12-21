@@ -1,10 +1,10 @@
-import {actualPopFor,calculatedPop,geometry,number,operationType,stepsFor,resultsFor,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha29';
-import {operationWarnings,STAGE_TITLES} from './review.mjs?v=pre-alpha29';
-import {historicalMcoFor,historicalRodMcoFor,historicalFamilyFor} from './presentation.mjs?v=pre-alpha29';
-import {htpChartRow} from './families.mjs?v=pre-alpha29';
-import {etaPresentation} from './eta-view.mjs?v=pre-alpha29';
+import {actualPopFor,calculatedPop,geometry,number,operationType,stepsFor,resultsFor,familyStage,SMART_STOP_INPUTS} from './model.mjs?v=pre-alpha30';
+import {operationWarnings,STAGE_TITLES} from './review.mjs?v=pre-alpha30';
+import {historicalMcoFor,historicalRodMcoFor,historicalFamilyFor} from './presentation.mjs?v=pre-alpha30';
+import {htpChartRow} from './families.mjs?v=pre-alpha30';
+import {etaPresentation} from './eta-view.mjs?v=pre-alpha30';
 
-import {inchText,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha29';
+import {inchText,FRACTION_NOTE} from './measurement-format.mjs?v=pre-alpha30';
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const display=inchText;

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {restoreBuild30Identity} from './build30-identity.mjs';
 const entries=JSON.parse(readFileSync(new URL('./next-check-scope.json',import.meta.url),'utf8'));
 const hash=source=>createHash('sha256').update(source).digest('hex');
 export const nextCheckPaths=['tests/next-check-scope.mjs','tests/next-check-scope.json',...Object.keys(entries)];
@@ -17,5 +18,5 @@ export function restoreBeforeNextCheck(path,source){
   return restored;
 }
 for(const path of Object.keys(entries)){
-  restoreBeforeNextCheck(path,readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'));
+  restoreBeforeNextCheck(path,restoreBuild30Identity(path,readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n')));
 }

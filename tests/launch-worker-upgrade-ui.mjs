@@ -13,7 +13,7 @@ import {tmpdir} from 'node:os';
 import {readDurableWorkspace} from './pre-alpha-workspace-test-helpers.mjs';
 const require=createRequire(import.meta.url);let pw;try{pw=require('playwright');}catch{pw=require(join(dirname(dirname(process.execPath)),'node_modules/playwright'));}
 const root=fileURLToPath(new URL('../',import.meta.url)),baseline='cdf8471c94a03dfbd93737e5b87d16759d112f52',engine=process.env.TAPCALC_BROWSER||'chromium',originFailure=process.env.TAPCALC_LAUNCH_ORIGIN_UNAVAILABLE==='1';
-const VERSION='launch-pre-alpha29-2',APP='pre-alpha29',mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp'};
+const VERSION='launch-pre-alpha30-2',APP='pre-alpha30',mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp'};
 let phase='old',unavailable=false,context,page,device,step='startup';const writes=[],old=new Map();let pageErrorCount=0;
 const rollback=controlledRollback(path=>readFileSync(join(root,path),'utf8'));
 function bytes(path){if(phase==='old'){if(!old.has(path))old.set(path,execFileSync('git',['show',baseline+':'+path],{cwd:root,maxBuffer:30*1024*1024}));return old.get(path);}const full=resolve(root,path);if(!full.startsWith(resolve(root)+sep))throw Error('Invalid path');return phase==='rollback'&&rollback.has(path)?Buffer.from(rollback.get(path)):readFileSync(full);}

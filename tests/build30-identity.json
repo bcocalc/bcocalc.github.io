@@ -1,0 +1,254 @@
+{
+  "index.html": {
+    "before": "1b35683590ed7d49ed3de7116129da0b7da38e81648aac56e3b6e0e70a5284ee",
+    "after": "d29580fa37a3ceca569d28cb905db8cf4ab4e7ad3175d680f8a8281d5449eddd"
+  },
+  "launch.js": {
+    "before": "9b7706ea4048c1f9149afc274678e041a2a35cc77060082238ddeb7843507cac",
+    "after": "9adc204f6f614a1125fa1514286154f6896c54a9e3688a4b5da08f080d8936a3"
+  },
+  "manifest.json": {
+    "before": "f9957490ecc592d767229f3bd835451b48ffd0aa75015fa6d1ec8eb6c95ca74f",
+    "after": "c73cce8ea378510938b62bf5a8e617488a292543efea8daf85d81354ebdee6a4"
+  },
+  "measurement-card.html": {
+    "before": "fe3507f783f8cbe71c4332f138bc3967bb70cdf5e6d1c9e5054943ea858cb913",
+    "after": "efe3ec9089d70be92a287d7e502fd6f0c75e418d4983ff5ef1f73d6432c95292"
+  },
+  "pre-alpha/AGENTS.md": {
+    "before": "5ed7c48d8c5d3b57fa31c4a302cdf223ff2d290c21d48325f57b84ecabecfeae",
+    "after": "508200d57e48b801f26001d6e23eeb909a69c6b6668be586d38b6af66a46c6f8"
+  },
+  "pre-alpha/auxiliary.mjs": {
+    "before": "aa92d6a43760d22b3d193d995ed6d99c2f4460e9748a1053b4d1eca9656db03b",
+    "after": "6915eb0bebe1bb23cb5aead85d68f0859fdcaeb2d0cb8f98b05d5a7984816ce0"
+  },
+  "pre-alpha/eta-view.mjs": {
+    "before": "3520715c8264cc19cd767a2f62d2c52991e3e850e3c46f577b2b88a7947fa46d",
+    "after": "afcdcb3948bbb31e9478957ed2c44916e1881510c32a120756f191819bfaed23"
+  },
+  "pre-alpha/eta.mjs": {
+    "before": "1f4df9ee694270a8dc8ddb3fe65510d93e3ff0694fbc860c6eed294247edbcf9",
+    "after": "0e3163a39c484ee51fff87cd97fac23d68e8ae57851f8e7a7d00280bf47061a6"
+  },
+  "pre-alpha/exports.mjs": {
+    "before": "d53ff90ff4e05c5e033bd13e0bac5f33c9a59fe25c7360ac2c00390a6a9c96fc",
+    "after": "e6e4417e0c3a480b6d2cf0aad9fa7e49d0818fd3e5e2e78f6df91178443018ec"
+  },
+  "pre-alpha/families.mjs": {
+    "before": "5c4019a78d7f18a35e21566a49f08168ae5e700b8308a44438269599341b741e",
+    "after": "64a85910197a9d4b0751c9923eacf9dee66d2320c5a279ce384191a87d46516b"
+  },
+  "pre-alpha/firebase-config.js": {
+    "before": "b73e6dc7e811818adc976aa666229aebc45af79ca24855107b58e90bff144177",
+    "after": "3a22270e128c7edcf9707545a85e65f3a7af72eb7394387beb64ffc7718e12e4"
+  },
+  "pre-alpha/help.mjs": {
+    "before": "49d8ce15d07890c357dca001d4ec1b999cd960054b4dd8e438f900e5a6535a4d",
+    "after": "53ccefb5e823aad6c31a12a9ad344d8c2f8d1e04eece1b179d2694ae2540645b"
+  },
+  "pre-alpha/index.html": {
+    "before": "1ea5b85c1b7434dff06093a6e6799256cce60fc8c082f9dc6203dbe00a65a600",
+    "after": "9ce689d86adbad77875654a61d293abb44799cf6ea3d635cbd3bc5811965a691"
+  },
+  "pre-alpha/measurement-figures.mjs": {
+    "before": "2b0e6bddde03dbb26afe75d68724a69e765bbe3890f5e5650008d8b9862e352e",
+    "after": "e0f9fc8d8774fca787f05ae70470fdf3a7b47563cd9bc3228a1d427f123333c4"
+  },
+  "pre-alpha/measurement-help.mjs": {
+    "before": "c6f5a0d6f098553270b35439b32d0e47de3dbfa8b78f48e19b645e7408b55638",
+    "after": "2042e7df1e96c32132db64398c0c660b0ba44808d2d4560e0196eb206d18a8a7"
+  },
+  "pre-alpha/model.mjs": {
+    "before": "2f0854a1186f882a6ce8a4695fdd884fa12be930d0f8b43db760e4b49826742e",
+    "after": "c0fd52a255fe0a4a9b16d1559d31f8258d9c6a8b4b2700580bc7d0c1cf569d9a"
+  },
+  "pre-alpha/modern-envelope.mjs": {
+    "before": "76affbce0789db159c999634ca05478b34dbb6032d4689f0b6e08c332fd3eadf",
+    "after": "86dbe4f59fa99a926147cf7ade8bb097cdacee6269c200880e5880e4170e699e"
+  },
+  "pre-alpha/modern-saver.mjs": {
+    "before": "daf042a26599311b262665c3ef1c05c12e141b1503f72f3b72db517f73e4a343",
+    "after": "8faef59874eb20bd389126b15d2982de2a5f2a7fc2753c5b4897ade0672c6292"
+  },
+  "pre-alpha/modern-transport.mjs": {
+    "before": "4012d84311b90271138165113e7d3a661d3c61d2ec741743f513a34bb6c02931",
+    "after": "7b5b3d95c04116557c96a237131db3b05255a61d051905557d66140a50d45c8f"
+  },
+  "pre-alpha/modern-ui.mjs": {
+    "before": "762e1ffaf951557586362cb9464f329bebf64e103cfa7cb69673b9747e030080",
+    "after": "06ee891d3f9e446fefd3d22d315d137ae5f286c68740e8de9af92b08ced709d9"
+  },
+  "pre-alpha/modern-view.mjs": {
+    "before": "47b6f555960181c3448cf2bb02d10645fd4ded11a372aa7187524a5343c52d9a",
+    "after": "0ab434a3bd023d86d4549ee8f752ee0d4ced501d6877e47bae4ba028be464f15"
+  },
+  "pre-alpha/pivot-head-5014.mjs": {
+    "before": "472f9930ff5b50e3729b0fda0da5f8f45aac7fd1438c7852b7619b38d6cbfa0f",
+    "after": "0d4c13f195a16507f48228d11e62e3e33a0f418fd8a8a0402651cf183de047e9"
+  },
+  "pre-alpha/pivot-setup-view.mjs": {
+    "before": "215ecb7414cd626d7478a2dfa7019e93a0b16363deee6140047123a92f8f65ef",
+    "after": "24260445c49c852377aaa1d1e54ce107b7f44f5312b6036a01361d43b6465074"
+  },
+  "pre-alpha/presentation.mjs": {
+    "before": "b8ccff3adf038b5cd5220a38fc08322877ca76aa60ff2cd73b32d91cf38396d0",
+    "after": "6e5e757affc3ff035a8f47f1ebcbdc5ff448ab8dc92da7b8713ba97babfda90f"
+  },
+  "pre-alpha/reference-helpers.mjs": {
+    "before": "dbe8321cec7679557d5a9ca683f3555c15ce5b071ff8c1f0219ca00dfa230a3e",
+    "after": "a71cdd75b8df4befc55efb436853e5c2bb6472c6e755fddd16d68f7a405284ed"
+  },
+  "pre-alpha/references.mjs": {
+    "before": "748d002c558831eab6aeb9eb17f12d5bd01aee93a0358f925fe9fe8bc7aa57a6",
+    "after": "63c6e4968aa7570c9123e469e59641f7c83472c75fa45beb1aa6b14f94d22e01"
+  },
+  "pre-alpha/review.mjs": {
+    "before": "09f883767dc77308c1d8784136a8015726251442c0bec9ea17cad4437ed2ad62",
+    "after": "b80ddabb5a3471a1b826befeec5983d45706461d5ef6b7680562e88984070658"
+  },
+  "pre-alpha/service-worker.js": {
+    "before": "82a81c6eab1b23e6c182273cbdc3ddd4f9929b3f1e1905586b463a05315a27ed",
+    "after": "80137146d02ab493e60d773845b8a0775908aed9d5a6349b14d8c0c0b3c0421a"
+  },
+  "pre-alpha/shared-library.mjs": {
+    "before": "e8215959eeb7e3910620aa3b6283f93c60fcbca84aafc3ce20ed0ca6e5c073ef",
+    "after": "9c9e91077c1a8cebae3cbabf1b63a898c73c03f39c3e7d59e8f5109e1c4fc1a5"
+  },
+  "pre-alpha/shared-save.mjs": {
+    "before": "4346b5a2b39a319c312394bfff4a9d1a09ed2cb1354825d534334f9de7c9011a",
+    "after": "47e5758f250dccebc669cffa3c5c526c3d6e37eccb539fd510f1d0810d26895e"
+  },
+  "pre-alpha/worksheet-draft-ui.mjs": {
+    "before": "9d740bc841c04cfd26a44e60c68635bfbc137f720b9825f68845566067eacac7",
+    "after": "44d0bcb226caf3a2e053d229897b8a306fdd6de702a62067f2ab57fcbb5d554a"
+  },
+  "pre-alpha/worksheet-draft.html": {
+    "before": "c07b37b88095e7785711a217088c2d0f91dbfc25a3f335454436aa4b2d432d3a",
+    "after": "b4fd49c768bd18f7b03648c85c565a66b816c6efc34fdbcdb5198f8e0fb8bb35"
+  },
+  "pre-alpha/worksheet-draft.mjs": {
+    "before": "bb590a370ba18f11e101ea4a00a2e1abe80b5844ece5e9d62e0eaf48dfacbca5",
+    "after": "ac2d53dbf484017e308153acbf09c267175a7a55c1e372c26e2ae4ff495b0d62"
+  },
+  "pre-alpha/workspace-store.mjs": {
+    "before": "1043a61245fba933d7316e5d226184ecc04f05fb2a846ab5c8c68dfd927af0a3",
+    "after": "49348cff0134fca707eb8b3641acabb4ecc9cff3987d31ee585a9ef3aeaa071d"
+  },
+  "pre-alpha/workspace.mjs": {
+    "before": "9d8510536c55a14211c7cb1a344a017728635da5cfb81b360c73d50c849f4259",
+    "after": "a05185a8d0d45b652fd60e2657a6e17efe4bc4e02883844235552123f5397e9f"
+  },
+  "service-worker.js": {
+    "before": "2555e6e0cf317f2993ffb7e24cbfe0a0ae5a3dc9e1ff688d7aa4e4d49ab7ca52",
+    "after": "6ab0a0b7af515a4c1251cb15260a0606245e20c245d2b82f1013eb5e28ea86aa"
+  },
+  "tests/controlled-handoff-dom.mjs": {
+    "before": "8cf6a7b755e9b1b0fc4c87d65fba0a2b856f2eb19ef1b7e3df9eb2d3331bd101",
+    "after": "2a8ad94f020eb1f68ef51b951d3009960279fc974c56456869da63b1f24fc477"
+  },
+  "tests/controlled-handoff.mjs": {
+    "before": "754566a539ce241bdc3a8d064dca867e3713795172711fd154f841f0bd3d892e",
+    "after": "7e5223c7a5260e66ed48954461ad4e0496c4a013c6d11b0059f181c322f384e3"
+  },
+  "tests/controlled-rollback-test.mjs": {
+    "before": "16d4b5a70e128689da7314555edfeba34cb4f7c885f7d428d7b85ce3b8af4dfb",
+    "after": "b3655fe345fdd58cf5ad3225e9816c4639b4cab1c0501352f6830507eb6ce6f4"
+  },
+  "tests/controlled-rollback.mjs": {
+    "before": "5509c2f333be49250d9f9b1d024ef8574357076c3b265da429bcbb84f4e288dd",
+    "after": "2c3157bdc052a7bcb3e782e1a0ab6718e125d93d11f3c7c7059b72c1cc3cc622"
+  },
+  "tests/launch-branding-ui.mjs": {
+    "before": "a259a03fbf4c6617d3648f15565401ff6901145affa3aa031aaab501c76b52eb",
+    "after": "c423ee2f280e11ea3ec08fccfe890a7e2b4ab6b91cbc0185d5e54d77a8c7cf0d"
+  },
+  "tests/launch-branding.mjs": {
+    "before": "ba543df46d90bccb1525bb89e624f8fb11a58c148acc6e7bfe1ee50eb54a6927",
+    "after": "9a808bf659ee33e1c367ee4677ea255dcf9fb519dc206b5ed26c0a5492db0493"
+  },
+  "tests/launch-readiness.mjs": {
+    "before": "a2b1775950fdba462a92c54190d5e1b0b9a677154baca1c75d0fa99a0cdcb079",
+    "after": "0dc71ea93854f319e80aaa6f682aa86c803885d42e7306d1bc49e40a5d007d50"
+  },
+  "tests/launch-worker-upgrade-ui.mjs": {
+    "before": "db7484d5ee4c78fe2ad30373b30012bee36d23baeef527c88ddf8ae2dc66a084",
+    "after": "f30266a3c7d6a020174e6e9089a4c27032b83710c8c29d09f20032317f557745"
+  },
+  "tests/pre-alpha-actual-pop-ui.mjs": {
+    "before": "8319455865dd990d40a477b56de76944594143f7d70e0274435c334215f999d9",
+    "after": "7cb2ea3c62978ee2baf24bb9ee5bf97b773d2cf292b8377d1b0e88780217cacc"
+  },
+  "tests/pre-alpha-fractions-ui.mjs": {
+    "before": "c96e28ebbddb0204ed22697aa0def12dc12167ead80bd2c02dd87f6746892f70",
+    "after": "33a23d5ebd8c8a46e36304c885118e6a5dd675e89561c20b2022446b5132e420"
+  },
+  "tests/pre-alpha-fractions.mjs": {
+    "before": "ceb956bdf705544bb3a957dce77ee44fe19d2af2817817061ff24e26fc8ce1f6",
+    "after": "715305fafa9765bd98080444c4796713a8b262aa973bc66c649e9cac333369e8"
+  },
+  "tests/pre-alpha-mco-ui.mjs": {
+    "before": "cafb5499022308ab9249d17b5adb778c3706375d1eb1329afccee792673bcc16",
+    "after": "f6696472560cd8d8db8e1584753d20375b8bdc525a89946e53c1caeca8b57524"
+  },
+  "tests/pre-alpha-measurement-figures.mjs": {
+    "before": "7a079c0fa0a8a568e51b421104fa6e71ac82a7fad1f8e191b9e98287401648c1",
+    "after": "c0c64996ecb3e82f85acc5d24be4f1159e54aa65c0efd525f1670c6b7b0b8fc0"
+  },
+  "tests/pre-alpha-measurement-help-ui.mjs": {
+    "before": "1779222e1677d925c49511f108db3a9f1838e9d2ae89457ccd95266720e7ebaf",
+    "after": "7fc9128edf750e8d4e8565cce921bbc158ec335cd9796eb869b128acb8902a49"
+  },
+  "tests/pre-alpha-measurement-help.mjs": {
+    "before": "b40bfc2ce0a9b44dc54fa358753640308306d129efc674eeec01d2b060b9efcd",
+    "after": "3438f2274820b854bb9bb88fd18c896c9aafa8f0974090e2724ddb278d45518f"
+  },
+  "tests/pre-alpha-missing-input-hints-ui.mjs": {
+    "before": "b40c92bd4a64bdbec76bca5f1f0161d0a476554cd24e51525ec02019d5a352eb",
+    "after": "5130b531dded7f7642e98b6c65f91c44a11432d504e197b53c332f8bf8ed21d4"
+  },
+  "tests/pre-alpha-mobile-nav-pop-ui.mjs": {
+    "before": "aa6e0ac17468c594d5db1cf62829738441d9439465fb832b6e85bb260f0f3fdf",
+    "after": "7a6eb8395004ee6f38c687af757323ba6e7e3d94b29996ecc55363376c1cd187"
+  },
+  "tests/pre-alpha-operation-rename-ui.mjs": {
+    "before": "bc5df574fe6eecb2b37ae02d8e39c1a847a94906e43791879b07224b00661d4f",
+    "after": "2780aed48748fe57c3fc0b0d1da851df9e7834f72e5a58d1ae58696fab639e44"
+  },
+  "tests/pre-alpha-original-figures-ui.mjs": {
+    "before": "83c19be8c0071ef319023cc65debbe451a2547419a3ad4dba28ac458a5541104",
+    "after": "7a48b2d0f2a371384100395a940c7f446cb1b288a02f04f01d38b8292064a23d"
+  },
+  "tests/pre-alpha-pdf-cancellation.mjs": {
+    "before": "858d30dfa1798dcedf47782dbf3bf96da83da7e4ad2776eb2b4de84275f84f5c",
+    "after": "8b95551549ef6ba0e3ec8c6250deffdd7f8d86110fa788cccdd8c27e9dd5e25f"
+  },
+  "tests/pre-alpha-pdf-worker-ui.mjs": {
+    "before": "121cc43277f6be16ada0c854d730fb27bcdae2fab15323cb1dbe4226ee1a5989",
+    "after": "ac668d7f3d22f0131ed644d6a62a1e398a46a99abcdea6b89767b35947523068"
+  },
+  "tests/pre-alpha-release-identity.mjs": {
+    "before": "ddfa020aabfac97fd15b496fdb01dd52950d65640cedeb1e76a5b5dcd65434d1",
+    "after": "a3c33bc3a92f840dd2a77f1c5e4a2585b70304c4255754783e37782e3b6351da"
+  },
+  "tests/pre-alpha-smart-stop-ui.mjs": {
+    "before": "a9fbafcca272af52e53d1f303c539f156822f8e0dc3edba76a2425695d81becc",
+    "after": "64fee39e5063a5089ddc6ec8cf2120db4991ab2cd06d413121798ca39253fb31"
+  },
+  "tests/pre-alpha-worksheet-deferred-ui.mjs": {
+    "before": "3be175d7ca7009e7e30024ac43ac830e122650bf77f39e4f581d7349453bd4e8",
+    "after": "97fbdf65869eb568e1a8e28f9c6479b82465fd0a4eb9155315a1e815eb03c3c3"
+  },
+  "tests/pre-alpha-worksheet-ui.mjs": {
+    "before": "060860b05b511cb623ba18aadedcb236907323be657056ab1512aec2eeccf8ef",
+    "after": "cbaf63050fb193c04e77cbfa880a89485ce2629175c947a6c4a78076bb385fcd"
+  },
+  "tests/root-partial-cache.mjs": {
+    "before": "5f6ee7c396cf73af6528c526035fd2ff20d2fbdbe2b857bea433c3c1069e44a2",
+    "after": "cbfc885891623144b5e12cc05e73bd72462a2baa9d9ba49cadca8b2d00a606d8"
+  },
+  "tests/pre-alpha-pivot-setup.mjs": {
+    "before": "f856d7f4539e873a4f2712b6c85491422addb1b036ed41eb76ffc3dad3418f50",
+    "after": "46f65a1ee367da2593b8f859532a2050302e172a2551d0caec9496f13b94d058"
+  }
+}

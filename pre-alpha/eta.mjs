@@ -1,6 +1,6 @@
-import {DATA} from './reference-data.mjs?v=pre-alpha29';
-import {geometry,number,stepsFor} from './model.mjs?v=pre-alpha29';
-import {htpChartRow} from './families.mjs?v=pre-alpha29';
+import {DATA} from './reference-data.mjs?v=pre-alpha30';
+import {geometry,number,stepsFor} from './model.mjs?v=pre-alpha30';
+import {htpChartRow} from './families.mjs?v=pre-alpha30';
 
 export const FEED_RATE=0.004;
 export const ETA_MACHINES={'360':'360 / 152','660':'660 / 760','1200':'1200-M120'};
