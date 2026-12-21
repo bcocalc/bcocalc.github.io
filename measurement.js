@@ -13099,3 +13099,5 @@ window.tapCalcApplyLoadedJobWorkflow = applyLoadedJobWorkflow;
   else setTimeout(initUwireCalculator, 0);
   window.tapCalcInitUwireCalculator = initUwireCalculator;
 })();
+
+// Diagnostic branch only: read/write verification. No behavior change.
